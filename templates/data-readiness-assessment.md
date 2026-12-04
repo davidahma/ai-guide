@@ -42,7 +42,7 @@ Define a threshold and fallback for each decision-critical field. Measure by eli
 
 Check join cardinality, duplicate entities, correction latency, missing-not-at-random patterns, policy coverage, retrieval recall, label agreement, and temporal leakage where applicable. “Not applicable” needs a reason. Unknown decision-critical quality is a release condition, not an empty cell.
 
-Record passing quality metrics with measured values that satisfy their thresholds. For a segment marked passing, record the observed and eligible counts and verify the resulting coverage. A live release needs passing coverage for each active target segment and a readiness decision that permits the declared rollout.
+Record passing quality metrics with measured values that satisfy their thresholds. For a segment marked passing, record the observed and eligible counts and verify the resulting coverage. A live release needs passing coverage for each active target segment and a readiness decision that permits the declared rollout. A deployed shadow evaluation also needs that coverage when it processes real cases without authoritative traffic. A conditional readiness decision may restrict the shadow to its named segment.
 
 ### Forecast input example
 

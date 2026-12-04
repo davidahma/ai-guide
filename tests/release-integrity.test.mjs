@@ -924,27 +924,58 @@ test("repository validation rejects release and evaluation integrity bypasses", 
       );
     });
 
-    await t.test("live rollout cannot use a paused data-context decision or uncovered segment", async () => {
+    await t.test("live rollout and active shadow enforce the data-context decision and segment", async () => {
       const contextPath = path.join(approvedFixture.releaseDirectory, "data-context-manifest.json");
       const releasePath = path.join(approvedFixture.releaseDirectory, "solution-release.json");
       const [originalContext, originalRelease] = await Promise.all(
         [contextPath, releasePath].map((file) => readFile(file, "utf8")),
       );
-      try {
-        const context = JSON.parse(originalContext);
-        context.decision.disposition = "pause";
-        context.quality_contract.segment_coverage[0].status = "unknown";
+      async function assess(context, release) {
         await writeFile(contextPath, `${JSON.stringify(context, null, 2)}\n`);
-
-        const release = JSON.parse(originalRelease);
-        release.release_status = "approved";
-        release.rollout.traffic_percent = 10;
         release.artifacts.find(({ role }) => role === "data_context").digest = await sha256Path(contextPath);
         await writeFile(releasePath, `${JSON.stringify(bindReleaseDigest(release), null, 2)}\n`);
-        const result = await runValidator(repositoryRoot);
-        assert.notEqual(result.exitCode, 0, result.output);
-        assert.match(result.output, /live rollout requires a ready data_context decision/);
-        assert.match(result.output, /live target segment .* lacks passing data_context coverage/);
+        return runValidator(repositoryRoot);
+      }
+      try {
+        const context = JSON.parse(originalContext);
+        const release = JSON.parse(originalRelease);
+        release.target_segments = [context.quality_contract.segment_coverage[0].segment];
+        release.release_status = "deployed";
+        release.deployment_evidence = {
+          deployed_at: "2026-12-04T15:00:00Z",
+          environment_id: release.compatibility.environment_id,
+          release_digest: release.release_digest,
+          rollout_strategy: "shadow",
+          observed_traffic_percent: 0,
+          verification_uri: "README.md",
+          verification_digest: await sha256Path(path.join(approvedFixture.releaseDirectory, "README.md")),
+          source_of_truth_readback: true,
+        };
+        const missingReadiness = /live rollout requires a ready data_context decision/;
+        const missingCoverage = /live target segment .* lacks passing data_context coverage/;
+        const constrained = await assess(context, release);
+        assert.doesNotMatch(constrained.output, missingReadiness);
+        assert.doesNotMatch(constrained.output, missingCoverage);
+
+        context.decision.disposition = "pause";
+        context.quality_contract.segment_coverage[0].status = "unknown";
+        const activeShadow = await assess(context, release);
+        assert.notEqual(activeShadow.exitCode, 0, activeShadow.output);
+        assert.match(activeShadow.output, missingReadiness);
+        assert.match(activeShadow.output, missingCoverage);
+
+        release.release_status = "approved";
+        release.deployment_evidence = null;
+        const reviewOnly = await assess(context, release);
+        assert.doesNotMatch(reviewOnly.output, missingReadiness);
+        assert.doesNotMatch(reviewOnly.output, missingCoverage);
+
+        release.rollout.strategy = "canary";
+        release.rollout.traffic_percent = 10;
+        const canary = await assess(context, release);
+        assert.notEqual(canary.exitCode, 0, canary.output);
+        assert.match(canary.output, missingReadiness);
+        assert.match(canary.output, missingCoverage);
       } finally {
         await Promise.all([
           writeFile(contextPath, originalContext),

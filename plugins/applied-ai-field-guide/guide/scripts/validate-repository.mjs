@@ -2016,10 +2016,13 @@ for (const [file, release] of documents) {
   if (dataContext?.workflow_id !== charter?.workflow_id) {
     fail(`${relative(file)} data_context artifact targets a different workflow charter`);
   }
-  if (["approved", "deployed"].includes(release.release_status) && release.rollout?.traffic_percent > 0) {
+  const activeShadow = release.release_status === "deployed" && release.rollout?.strategy === "shadow";
+  const authoritativeTraffic = ["approved", "deployed"].includes(release.release_status)
+    && release.rollout?.traffic_percent > 0;
+  if (activeShadow || authoritativeTraffic) {
     const disposition = dataContext?.decision?.disposition;
     const ready = dataContext?.status === "ready" && disposition === "continue";
-    const boundedShadow = release.rollout.strategy === "shadow"
+    const boundedShadow = activeShadow
       && dataContext?.status === "conditionally_ready" && disposition === "constrain";
     if (!ready && !boundedShadow) {
       fail(`${relative(file)} live rollout requires a ready data_context decision or an explicitly constrained shadow decision`);
