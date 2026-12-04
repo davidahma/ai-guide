@@ -26,6 +26,8 @@ Controls: `FDE-001`, `FDE-002`, `ADP-002`.
 
 ## Use strategic and operating apertures
 
+When several workflows compete for the first investment, use the [executive opportunity register](../guide/funding-ai-for-accepted-outcomes.md#opportunity-register) to choose a bounded next test. Bring the selected candidate and its evidence into the workflow qualification below.
+
 Start broad enough to understand why the work matters, then get close enough to see how it actually happens. The strategic aperture captures owned goals, material blockers, decision deadlines, economic exposure, and who can fund, reshape, or stop the work. The operating aperture inspects representative cases with the operational owner, process knower, operators, source owners, and technical owners.
 
 Return to the people who stated the strategic intent with the observed workflow, contradictions, and missing evidence. A disagreement between the two apertures is a discovery result to resolve, not a reason to average the accounts or write a cleaner roadmap. Seniority does not make a workflow claim true, and an operator observation does not grant funding, policy, or disposition authority.

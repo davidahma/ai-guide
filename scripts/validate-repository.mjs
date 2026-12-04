@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFile, readdir, stat } from "node:fs/promises";
+import { readFile, readdir, realpath, stat } from "node:fs/promises";
+import { createRequire, isBuiltin } from "node:module";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -100,14 +101,21 @@ function declaredSchemaVersion(document) {
 }
 
 function javascriptDependencySpecifiers(body) {
-  const specifiers = new Set();
+  const specifiers = new Map();
   for (const pattern of [
     /\b(?:import|export)\s+(?:[^"']*?\s+from\s+)?["']([^"']+)["']/g,
     /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g,
   ]) {
-    for (const match of body.matchAll(pattern)) specifiers.add(match[1]);
+    for (const match of body.matchAll(pattern)) specifiers.set(match[1], false);
+  }
+  for (const match of body.matchAll(/(?<![\w$.])require\s*\(\s*["']([^"']+)["']\s*\)/g)) {
+    if (!specifiers.has(match[1])) specifiers.set(match[1], true);
   }
   return specifiers;
+}
+
+function localJavaScriptDependency(modulePath, specifier, commonJs) {
+  return commonJs ? createRequire(modulePath).resolve(specifier) : path.resolve(path.dirname(modulePath), specifier);
 }
 
 function javascriptLocalDataSpecifiers(body) {
@@ -119,7 +127,7 @@ function javascriptLocalDataSpecifiers(body) {
 }
 
 function importedPackageName(specifier) {
-  if (specifier.startsWith("node:") || specifier.startsWith(".") || specifier.startsWith("/")) return null;
+  if (isBuiltin(specifier) || specifier.startsWith("node:") || specifier.startsWith(".") || specifier.startsWith("/")) return null;
   const parts = specifier.split("/");
   return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
 }
@@ -1257,6 +1265,10 @@ for (const [file, report] of documents) {
           || suiteCases.some((candidateDocument) => declaredSchemaVersion(candidateDocument) !== reference.schemaVersion)) {
           fail(`${relative(file)} suite.schema_version ${reference.schemaVersion} does not match every governed case in ${relative(resolved.lexicalTarget)}`);
         }
+        const suiteCaseIds = new Set(suiteCases.map(({ case_id }) => case_id));
+        if (suiteCaseIds.size !== suiteCases.length) {
+          fail(`${relative(file)} immutable evaluation suite contains duplicate case IDs`);
+        }
         const declaredSuiteVersions = new Set(suiteCases.map(declaredArtifactVersion));
         if (declaredSuiteVersions.size !== 1 || !declaredSuiteVersions.has(reference.version)) {
           fail(`${relative(file)} suite.version ${reference.version ?? "<none>"} does not match every governed case in ${relative(resolved.lexicalTarget)}`);
@@ -1352,9 +1364,17 @@ for (const [file, report] of documents) {
   }
   if (graderResolution && runnerResolution
     && graderResolution.lexicalTarget !== runnerResolution.lexicalTarget) {
-    const runnerImportsGrader = [...javascriptDependencySpecifiers(contents.get(runnerResolution.lexicalTarget) ?? "")]
-      .filter((specifier) => specifier.startsWith("."))
-      .some((specifier) => path.resolve(path.dirname(runnerResolution.lexicalTarget), specifier) === graderResolution.lexicalTarget);
+    const runnerPath = runnerResolution.lexicalTarget;
+    const runnerImportsGrader = [...javascriptDependencySpecifiers(contents.get(runnerPath) ?? "")]
+      .some(([specifier, commonJs]) => {
+        if (!specifier.startsWith(".")) return false;
+        try {
+          const graderPath = commonJs ? graderResolution.resolvedTarget : graderResolution.lexicalTarget;
+          return localJavaScriptDependency(runnerPath, specifier, commonJs) === graderPath;
+        } catch {
+          return false;
+        }
+      });
     if (!runnerImportsGrader) {
       fail(`${relative(file)} evaluator.runner.uri does not execute the bound grader artifact`);
     }
@@ -1440,20 +1460,24 @@ for (const [file, report] of documents) {
   for (const modulePath of boundEvaluatorPaths) {
     if (![".js", ".mjs", ".cjs"].includes(path.extname(modulePath))) continue;
     const moduleBody = contents.get(modulePath) ?? "";
-    for (const specifier of javascriptDependencySpecifiers(moduleBody)) {
+    for (const [specifier, commonJs] of javascriptDependencySpecifiers(moduleBody)) {
       if (specifier.startsWith(".")) {
+        const baseDirectory = path.dirname(modulePath);
         try {
+          const candidate = commonJs
+            ? path.relative(await realpath(baseDirectory), localJavaScriptDependency(modulePath, specifier, true))
+            : specifier;
           const imported = await resolveWithinRepository({
             root,
-            baseDirectory: path.dirname(modulePath),
-            candidate: specifier,
+            baseDirectory,
+            candidate,
             requireRegularFile: true,
           });
           if (!boundEvaluatorPaths.has(imported.lexicalTarget)) {
             fail(`${relative(file)} evaluator dependency closure omits ${relative(imported.lexicalTarget)} imported by ${relative(modulePath)}`);
           }
-        } catch {
-          // Repository reference and runtime tests report missing local modules.
+        } catch (error) {
+          fail(`${relative(file)} evaluator dependency ${specifier} imported by ${relative(modulePath)} cannot be resolved: ${error.message}`);
         }
         continue;
       }
@@ -1554,6 +1578,9 @@ for (const [file, report] of documents) {
         if (executedCaseIds.size !== expectedCaseIds.size
           || [...expectedCaseIds].some((caseId) => !executedCaseIds.has(caseId))) {
           fail(`${relative(file)} raw evaluator output does not cover every case in the immutable suite`);
+        }
+        if (runnerCases.size !== rawOutput.runner_output.cases.length) {
+          fail(`${relative(file)} isolated runner output contains duplicate case IDs`);
         }
         if (runnerCases.size !== expectedCaseIds.size
           || [...expectedCaseIds].some((caseId) => !runnerCases.has(caseId))) {
@@ -1986,6 +2013,25 @@ for (const [file, release] of documents) {
 
   const dataContextPath = releaseArtifactPaths("data_context")[0];
   const dataContext = documents.get(dataContextPath);
+  if (dataContext?.workflow_id !== charter?.workflow_id) {
+    fail(`${relative(file)} data_context artifact targets a different workflow charter`);
+  }
+  if (["approved", "deployed"].includes(release.release_status) && release.rollout?.traffic_percent > 0) {
+    const disposition = dataContext?.decision?.disposition;
+    const ready = dataContext?.status === "ready" && disposition === "continue";
+    const boundedShadow = release.rollout.strategy === "shadow"
+      && dataContext?.status === "conditionally_ready" && disposition === "constrain";
+    if (!ready && !boundedShadow) {
+      fail(`${relative(file)} live rollout requires a ready data_context decision or an explicitly constrained shadow decision`);
+    }
+    const passingSegments = new Set((dataContext?.quality_contract?.segment_coverage ?? [])
+      .filter(({ status }) => status === "pass").map(({ segment }) => segment));
+    for (const segment of release.target_segments ?? []) {
+      if (!passingSegments.has(segment)) {
+        fail(`${relative(file)} live target segment ${segment} lacks passing data_context coverage`);
+      }
+    }
+  }
   const dataSources = new Map((dataContext?.sources ?? []).map((source) => [source.source_id, source]));
   const contextProjection = (agent?.context?.sources ?? []).map((source) => {
     const declared = dataSources.get(source.source_id);

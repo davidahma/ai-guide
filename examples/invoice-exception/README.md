@@ -95,6 +95,7 @@ npm test
 - the [data-context manifest](data-context-manifest.json) separates operational, policy, evaluation, and telemetry uses and binds the agent's exact source projection, preparation, quality, output, and drift contract
 - `committed == true` only after source-of-truth readback
 - A timeout or transport failure after commit dispatch enters `effect_unknown`. Independent readback is required before completion. An expired deadline before dispatch ends without a reconciliation attempt.
+- The optional trace sink has a bounded delivery attempt. On failure the return includes the local trace and the first undelivered span; the worker still verifies any dispatched effect. Local trace alone does not prove durable audit delivery.
 - `completed == true` only after trusted receipt and readback-attestation verification
 - `steps`, `wall_time`, and `cost` stay within the declared runtime budget
 - `model_access(credentials) == false`

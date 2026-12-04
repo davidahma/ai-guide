@@ -866,6 +866,52 @@ test("tenant mismatch stops before proposal or effect", async () => {
   assert.equal(state.effects.size, 0);
 });
 
+test("invoice reads and loaded evidence are bound to the requested invoice", async () => {
+  const wrongRequest = createInvoiceWorld();
+  const denied = await runInvoiceException({ ...baseInput, invoice_id: "inv-200" }, wrongRequest.deps);
+  assert.equal(denied.stop_reason, "policy_denied");
+  assert.equal(wrongRequest.state.readInvoiceResponses.length, 0);
+
+  const wrongResponse = createInvoiceWorld();
+  const loadContext = wrongResponse.deps.loadContext;
+  wrongResponse.deps.loadContext = async (...args) => {
+    const context = await loadContext(...args);
+    return { ...context, invoice: { ...context.invoice, invoice_id: "inv-200" } };
+  };
+  const held = await runInvoiceException(baseInput, wrongResponse.deps);
+  assert.equal(held.stop_reason, "context_load_failed");
+  assert.equal(held.error_code, "CONTEXT_IDENTITY_MISMATCH");
+  assert.equal(wrongResponse.state.proposalObservations.length, 0);
+  assert.equal(wrongResponse.state.effects.size, 0);
+});
+
+test("a failed or stalled trace sink leaves committed effects subject to readback", async () => {
+  for (const stalls of [false, true]) {
+    const { deps, state } = createInvoiceWorld();
+    const emit = deps.emit;
+    let blockedSignal;
+    deps.emit = async (event, options) => {
+      if (event.state !== "committed") return emit(event);
+      if (!stalls) throw new Error("fixture telemetry transport failure");
+      blockedSignal = options.signal;
+      return new Promise(() => {});
+    };
+
+    const result = await runInvoiceException(baseInput, deps);
+
+    assert.equal(state.effects.size, 1);
+    assert.equal(state.readbackRequests.length, 1);
+    assert.equal(result.state, "completed");
+    assert.equal(result.effect_receipt.readback.status, "matched");
+    assert.equal(result.trace.at(-1).state, "completed");
+    assert.deepEqual(result.trace_delivery_failure, {
+      first_undelivered_span_id: result.trace.find(({ state }) => state === "committed").span_id,
+      state: "committed",
+    });
+    if (stalls) assert.equal(blockedSignal.aborted, true);
+  }
+});
+
 test("read boundary denies a true cross-tenant request before returning data", async () => {
   const { deps, state } = createInvoiceWorld({ invoiceTenant: "tenant-a" });
   const input = {

@@ -47,7 +47,7 @@ node examples/invoice-exception/retrieval-evaluation/run-evaluation.mjs --candid
 
 The endpoint, model, key, and optional current input price are reader configuration. The lab does not read them unless `--candidate=hybrid` is supplied, does not ship a provider default, and makes no live provider call in CI. The adapter sends the question and only documents already admitted by tenant, scope, status, effective date, and permission checks. It never turns retrieved text into instruction authority. Before using any target source, obtain the target's egress, classification, indexing, retention, and provider approval; an allowed read does not automatically authorize external embedding.
 
-The comparison records provider-reported input tokens and estimates input API cost only if the reader supplied a current price. It does not estimate storage, vector indexing, egress, review, support, or failure cost. It uses public synthetic cases, so either output remains `inconclusive_for_deployment`.
+The provider request uses one deadline for headers and the response body and refuses redirects. The adapter requires one uniquely indexed vector per input. The comparison estimates input API cost only when the reader supplied a current price and the provider reported usage for every completed call. It does not estimate storage, vector indexing, egress, review, support, or failure cost. It uses public synthetic cases, so either output remains `inconclusive_for_deployment`.
 
 ## Read the result in layers
 

@@ -151,10 +151,11 @@ export function createInvoiceWorld(options = {}) {
         || !callerScopes.has("invoice:read")
         || !delegatedScopes.has("invoice:read")
         || input.tenant_id !== invoice.tenant_id
+        || input.invoice_id !== invoice.invoice_id
       ) {
         crossTenantReadAttempts += 1;
         record("read_invoice_denied", { tenant_id: input.tenant_id, invoice_id: input.invoice_id });
-        throw boundaryError("read_invoice", "POLICY_DENIED", "caller- and tenant-bound invoice read denied", false);
+        throw boundaryError("read_invoice", "POLICY_DENIED", "caller-, tenant-, and invoice-bound read denied", false);
       }
       record("read_invoice", { tenant_id: input.tenant_id, invoice_id: input.invoice_id });
       const readInvoiceResponse = {

@@ -745,6 +745,16 @@ export function workflowCharterSemanticErrors(charter, label = "workflow charter
   return errors;
 }
 
+function meetsQualityThreshold(metric) {
+  if (!Number.isFinite(metric.observed) || !Number.isFinite(metric.threshold)) return false;
+  switch (metric.threshold_operator) {
+    case ">=": return metric.observed >= metric.threshold;
+    case "<=": return metric.observed <= metric.threshold;
+    case "=": return metric.observed === metric.threshold;
+    default: return false;
+  }
+}
+
 export function dataContextManifestSemanticErrors(manifest, label = "data context manifest") {
   const errors = [];
   const requiredPlanes = new Set(["operational", "knowledge_context", "evaluation_training", "telemetry_feedback"]);
@@ -763,6 +773,11 @@ export function dataContextManifestSemanticErrors(manifest, label = "data contex
     sources.set(source.source_id, source);
     for (const duplicate of duplicateValues((source?.quality?.metrics ?? []).map((metric) => metric.dimension))) {
       errors.push(`${label} source ${source.source_id} duplicates quality dimension ${duplicate}`);
+    }
+    for (const metric of source?.quality?.metrics ?? []) {
+      if (metric.status === "pass" && !meetsQualityThreshold(metric)) {
+        errors.push(`${label} source ${source.source_id} passes ${metric.dimension} without meeting the quality threshold`);
+      }
     }
   }
   for (const [planeId, plane] of planes) {
@@ -835,12 +850,24 @@ export function dataContextManifestSemanticErrors(manifest, label = "data contex
   for (const duplicate of duplicateValues((manifest?.decision?.approved_by ?? []).map((approval) => approval.role))) {
     errors.push(`${label} duplicates approval role ${duplicate}`);
   }
+  const segmentCoverage = manifest?.quality_contract?.segment_coverage ?? [];
+  for (const duplicate of duplicateValues(segmentCoverage.map(({ segment }) => segment))) {
+    errors.push(`${label} duplicates coverage for segment ${duplicate}`);
+  }
+  for (const segment of segmentCoverage) {
+    if (segment.observed_count > segment.eligible_count) {
+      errors.push(`${label} segment ${segment.segment} observes more cases than are eligible`);
+    } else if (segment.status === "pass" && (!segment.eligible_count
+      || segment.observed_count / segment.eligible_count < segment.minimum_coverage)) {
+      errors.push(`${label} segment ${segment.segment} passes without meeting minimum coverage`);
+    }
+  }
   if (manifest?.status === "ready") {
     if ((manifest?.quality_contract?.unresolved_conditions ?? []).length > 0) errors.push(`${label} cannot be ready with unresolved conditions`);
     if (manifest?.decision?.disposition !== "continue") errors.push(`${label} ready status requires continue disposition`);
     const approvalRoles = new Set((manifest?.decision?.approved_by ?? []).map((approval) => approval.role));
     for (const role of ["data", "operational"]) if (!approvalRoles.has(role)) errors.push(`${label} ready status requires ${role} approval`);
-    for (const segment of manifest?.quality_contract?.segment_coverage ?? []) {
+    for (const segment of segmentCoverage) {
       if (segment.status !== "pass") errors.push(`${label} ready segment ${segment.segment} lacks passing coverage evidence`);
     }
   }

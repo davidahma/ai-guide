@@ -1,12 +1,42 @@
 # Fund AI Work That Can Earn Acceptance
 
-This is the executive route through The Applied AI Field Guide. It is for the person deciding whether one AI initiative should receive another tranche of money, time, or organizational attention.
+Use this executive route to choose which workflow to investigate first or decide whether an existing initiative has earned another investment.
 
 The decision is not “Is the demo impressive?” It is:
 
 > Does this workflow have an owned outcome, a credible way to verify it, a tolerable authority and loss boundary, and a plausible positive value case after full cost?
 
 If one of those four gates is missing, fund discovery—not deployment.
+
+## Choose the first investment
+
+Name the business objective, the suspected constraint, and the decision the sponsor needs to make. Record who can commit funding, who owns the affected work, and who can verify a change in operating results. Ask for the smallest permitted evidence set that could change the decision. That may be an expense baseline, a sample of transactions with exceptions, or a walkthrough of the system that owns the record.
+
+Follow a transaction across handoffs. Ask operators what they correct, what managers recheck, and what valuable work routinely goes undone. Check whether a process repair or an existing system configuration can address the constraint. Use an [observation log](../templates/field-observation-log.md) to preserve the source, scope, and limits of what you saw.
+
+### Opportunity register
+
+Use one row per bounded decision. Set a common baseline period and currency for comparisons. Keep one-time cash release, recurring contribution, and released capacity visible in their own units. Link the evidence and proposed benefit owner. Missing evidence can justify a small investigation. Apply the hard gates in the [Discovery and Value playbook](../playbooks/01-discovery-and-value.md#1-qualify-before-discovery) before ranking delivery investments.
+
+| Candidate decision and owner | Baseline and evidence limits | Potential benefit, units, and verifier | Blocker or dependency | Next test, cost and decision owner | Disposition and reconsideration trigger |
+| --- | --- | --- | --- | --- | --- |
+| Bounded workflow and business owner | Population, period, source, confidence | Outcome, counterfactual, possible overlap, verifier | Required prerequisite or possible reuse | Time, spend, reviewer capacity, decision-changing result | Investigate / repair first / qualify / defer / stop |
+
+Choose one next investment. Cap its spend, duration, and reviewer time. Say which finding would change the decision. Hand the selected workflow to [workflow qualification](../.agents/skills/qualify-ai-workflow/SKILL.md) and use the resulting [workflow charter](../templates/workflow-charter.json) for the governed decision. Portfolio funding grants no access, release approval, or authority to act on individual transactions.
+
+See the [enterprise-discovery source notes](../research/2026-08-08--operational-redesign-and-applied-ai-practice.md#material-reviewed) for the practitioner material behind this comparison.
+
+### Worked choice at a fictional distributor
+
+Northfield Distribution wants to protect margin as order volume grows. The CFO uses the same illustrative trailing twelve months and US dollars across the candidates. Each row describes a hypothesis and the evidence needed to test it.
+
+| Candidate and owner | Illustrative baseline and evidence strength | Dependency or overlap | Next test, cost, and disposition |
+| --- | --- | --- | --- |
+| Freight invoice assurance, logistics lead | USD 14M annual freight spend. The spend reconciles in the example and documents are available for sampling. Incremental recoveries are unmeasured. | Prove effective-date and shipment matching on the named carriers. An evidence packet may be reusable in deductions after local checks. | Qualify a review-only trial within the CFO's budget below. |
+| Customer deductions, receivables manager | USD 6M annual deductions. Staff estimate USD 450,000 in recoveries under the existing process. Finance has yet to reconcile the estimate. | Carrier credits and retailer deductions can refer to the same shipment charge. Reviewer capacity is unresolved. | Defer pilot spend. The manager requests half a day of Finance time to reconcile the baseline. Reconsider when the baseline is confirmed and the manager names a reviewer. |
+| Replenishment, procurement lead | USD 65M average inventory in the example. The potential cash release and freight benefit are unmeasured. Sales omit some unmet demand during stockouts. | Order corrections, stockout intervals, and supplier constraints need source work. | Fund a source repair only after the data owner estimates its cost. Reconsider a pilot when procurement can validate a backtest against its service-level guardrail. |
+
+The CFO funds up to **two weeks and USD 5,000** to qualify the freight slice on two carriers, with **four hours of reviewer time** reserved. If qualification passes, the logistics lead routes findings to an employee reviewer. Before the trial, Finance and logistics agree on a sample that includes correct invoices and known exceptions, a minimum acceptable rate of supported findings, and a limit on missed discrepancies. Continue proving only if the trial meets those thresholds within the review budget. Stop or narrow if carrier terms cannot be tied to the invoice date or the review load exceeds the limit. External claims stay with authorized employees under a separate decision. A flagged charge has no realized recovery value until Finance reconciles an incremental credit against what the existing process would have recovered. If two projects trace a potential benefit to the same freight charge, the portfolio counts the attributable portion once.
 
 ## Ask for one decision contract
 

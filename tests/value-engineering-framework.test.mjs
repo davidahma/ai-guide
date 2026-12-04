@@ -94,6 +94,16 @@ test("operating-model hypotheses retain bounded evidence, human decisions, and t
   assert.match(section, /OPS-007/);
 });
 
+test("discovery economics preserve capacity, uncertain harm, and cross-workflow overlap", async () => {
+  const discovery = await readFile(path.join(root, "templates", "discovery-pack.md"), "utf8");
+  const section = discovery.split("## Value-verifiability matrix")[1]?.split("\n## ")[0] ?? "";
+  assert.match(section, /released time in hours/);
+  assert.match(section, /material unpriced harms/);
+  assert.match(section, /reconcile shared claims against the same case and benefit/);
+  assert.match(section, /value-case\.md#benefit-realization/);
+  assert.doesNotMatch(section, /loaded_labor_cost_per_hour|risk_adjusted_verified_value|priority_ratio/);
+});
+
 test("coordinated redesign requires a demonstrated constraint and staged change rather than a maturity label", async () => {
   const synthesis = await readFile(path.join(root, "library", "10-applied-ai-delivery-and-operating-model.md"), "utf8");
   const section = synthesis.split("## When incremental improvement is not enough")[1]?.split("\n## ")[0] ?? "";

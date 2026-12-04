@@ -853,6 +853,33 @@ test("repository validation rejects release and evaluation integrity bypasses", 
       assert.equal(result.exitCode, 0, result.output);
     });
 
+    await t.test("an immutable evaluation suite rejects duplicate governed case IDs", async () => {
+      const directory = path.join(approvedFixture.releaseDirectory, "evals");
+      const duplicate = path.join(directory, "duplicate-case-fixture.json");
+      await cp(path.join(directory, "authorized-commit.json"), duplicate);
+      try {
+        const result = await runValidator(repositoryRoot);
+        assert.notEqual(result.exitCode, 0, result.output);
+        assert.match(result.output, /immutable evaluation suite contains duplicate case IDs/);
+      } finally {
+        await rm(duplicate, { force: true });
+      }
+    });
+
+    await t.test("runner output rejects duplicate observations of the same case", async () => {
+      await mutateFile(
+        repositoryRoot,
+        "examples/invoice-exception/evaluation-output.json",
+        transformJson((output) => {
+          const [observation] = output.runner_output.cases;
+          output.runner_output.cases.push({ ...observation, tool_calls: 0 });
+          output.runner_output_digest = lifecycleSubjectDigest("evaluation-runner-output", output.runner_output);
+          output.cases[0].execution_digest = lifecycleSubjectDigest("evaluation-case-execution", output.runner_output.cases.at(-1));
+        }),
+        /isolated runner output contains duplicate case IDs/,
+      );
+    });
+
     await t.test("raw output must bind aggregate observations and the canonical report summary", async () => {
       const rawPath = path.join(approvedFixture.releaseDirectory, "evaluation-output.json");
       const reportPath = path.join(approvedFixture.releaseDirectory, "evaluation-report.json");
@@ -897,6 +924,35 @@ test("repository validation rejects release and evaluation integrity bypasses", 
       );
     });
 
+    await t.test("live rollout cannot use a paused data-context decision or uncovered segment", async () => {
+      const contextPath = path.join(approvedFixture.releaseDirectory, "data-context-manifest.json");
+      const releasePath = path.join(approvedFixture.releaseDirectory, "solution-release.json");
+      const [originalContext, originalRelease] = await Promise.all(
+        [contextPath, releasePath].map((file) => readFile(file, "utf8")),
+      );
+      try {
+        const context = JSON.parse(originalContext);
+        context.decision.disposition = "pause";
+        context.quality_contract.segment_coverage[0].status = "unknown";
+        await writeFile(contextPath, `${JSON.stringify(context, null, 2)}\n`);
+
+        const release = JSON.parse(originalRelease);
+        release.release_status = "approved";
+        release.rollout.traffic_percent = 10;
+        release.artifacts.find(({ role }) => role === "data_context").digest = await sha256Path(contextPath);
+        await writeFile(releasePath, `${JSON.stringify(bindReleaseDigest(release), null, 2)}\n`);
+        const result = await runValidator(repositoryRoot);
+        assert.notEqual(result.exitCode, 0, result.output);
+        assert.match(result.output, /live rollout requires a ready data_context decision/);
+        assert.match(result.output, /live target segment .* lacks passing data_context coverage/);
+      } finally {
+        await Promise.all([
+          writeFile(contextPath, originalContext),
+          writeFile(releasePath, originalRelease),
+        ]);
+      }
+    });
+
     await t.test("unversioned executable artifacts require an explicit null version", async () => {
       await mutateFile(
         repositoryRoot,
@@ -916,6 +972,21 @@ test("repository validation rejects release and evaluation integrity bypasses", 
         }),
         /evaluator dependency closure omits schemas\/trace-event\.schema\.json/,
       );
+    });
+
+    await t.test("evaluator dependency closure includes statically required CommonJS modules", async () => {
+      const helper = path.join(approvedFixture.releaseDirectory, "commonjs-evaluator-helper.cjs");
+      await writeFile(helper, "module.exports = Object.freeze({});\n");
+      try {
+        await mutateFile(
+          repositoryRoot,
+          "examples/invoice-exception/run-evals.mjs",
+          (original) => `import { createRequire } from "node:module";\nconst require = createRequire(import.meta.url);\nrequire("./commonjs-evaluator-helper.cjs");\n${original}`,
+          /evaluator dependency closure omits .*commonjs-evaluator-helper\.cjs/,
+        );
+      } finally {
+        await rm(helper, { force: true });
+      }
     });
 
     await t.test("grader artifacts cannot be replaced by an input case", async () => {

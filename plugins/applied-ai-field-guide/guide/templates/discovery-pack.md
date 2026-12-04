@@ -176,27 +176,15 @@ Use this table to distinguish current evidence from rules, professional judgment
 
 ## Value-verifiability matrix
 
-| Candidate | Annual volume | Minutes/case | Loaded labor/hour | Error rate | Error cost/event | Annualized integration + operating cost | Verifier coverage (0–1) | Adoption probability (0–1) | Residual risk probability (0–1) | Priority ratio |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| | | | | | | | | | | |
+| Benefit, cost, or harm | Population and period | Baseline and counterfactual | Evidence, owner, and independent verifier | Units, range, and confidence | Overlap or gap | Next test |
+| --- | --- | --- | --- | --- | --- | --- |
+| Net capacity, incremental benefit, deployment/operating cost, or downstream consequence | | | | | | |
 
-```text
-gross_annual_value = annual_volume × (
-  minutes_per_case / 60 × loaded_labor_cost_per_hour
-  + error_rate × error_cost_per_event
-)
+Measure operator and manager time before and after the proposed change, including review, escalation, and rework. Keep released time in hours until the benefit owner can support an identifiable reduction in spending, avoided expenditure, or additional accepted work. Record recurring margin, one-time working-capital release, and any financing benefit separately. Keep material unpriced harms visible with an owner and next test.
 
-risk_adjusted_verified_value =
-  gross_annual_value
-  × verifier_coverage
-  × adoption_probability
-  × (1 - residual_risk_probability)
+Trace a defect from its earliest supported origin to the decisions and effects it changes. For example, an incorrect quantity can cause a warehouse reallocation, an expedited shipment, and invoice rework. Link each consequence to the originating case. Count distinct incremental effects once, and reconcile shared claims against the same case and benefit before combining them across workflows.
 
-priority_ratio = risk_adjusted_verified_value
-                 / max(1 currency unit, annualized_integration_and_operating_cost)
-```
-
-Use one declared currency and annual period. Bound every probability or coverage input to `0..1`, preserve low/expected/high scenarios, and do not compare ratios built from different units or periods. This ratio ranks qualified candidates; it does not override a hard owner, verifier, authority, safety, or adoption gate. Keep estimated, measured, and realized value separate. Complete the [value-case template](value-case.md) before a pilot decision.
+Apply the owner, verifier, authority, safety, and adoption gates before ranking delivery candidates. Use the [value case](value-case.md#benefit-realization) to express supported monetary benefits and full cost on a common basis before a pilot decision. Use the [opportunity register](../guide/funding-ai-for-accepted-outcomes.md#opportunity-register) when comparing candidates across workflows.
 
 ## Assumption and decision log
 
