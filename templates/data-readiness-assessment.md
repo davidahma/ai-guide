@@ -42,6 +42,16 @@ Define a threshold and fallback for each decision-critical field. Measure by eli
 
 Check join cardinality, duplicate entities, correction latency, missing-not-at-random patterns, policy coverage, retrieval recall, label agreement, and temporal leakage where applicable. “Not applicable” needs a reason. Unknown decision-critical quality is a release condition, not an empty cell.
 
+Record passing quality metrics with measured values that satisfy their thresholds. For a segment marked passing, record the observed and eligible counts and verify the resulting coverage. A live release needs passing coverage for each active target segment and a readiness decision that permits the declared rollout. A deployed shadow evaluation also needs that coverage when it processes real cases without authoritative traffic. A conditional readiness decision may restrict the shadow to its named segment.
+
+### Forecast input example
+
+A customer forecast is evidence of what the customer predicted. Its usefulness for purchasing depends on what the customer subsequently ordered and what evidence was available when the buyer had to decide. Preserve forecast revisions and their availability times. Freeze the customer or product cohort, horizon, and periods used for tuning and later comparison before checking accuracy.
+
+In a fictional replenishment review, two held-out in-stock periods had forecasts of 90 and 110 units and subsequent orders of 75 and 95. The customer forecast overshot by 15 units in both periods. A trailing-order baseline available at the decision dates predicted 78 and 92, with errors of 3 units in opposite directions. These two observations motivate a larger review by horizon and season. Where stockouts obscured demand, inspect backorders and unfilled orders before treating recorded sales as a demand label. If the gap cannot be reconstructed, keep that segment unqualified and fall back to the current purchasing review. The procurement owner sets any threshold for changing that route.
+
+The [shipment-risk replay](../examples/shipment-risk-triage/README.md#compare-three-ways-to-rank-the-review-queue) demonstrates a separate temporal holdout and a fallback for missing inputs.
+
 ## Preparation and lineage
 
 | Step | Inputs and revisions | Output | Code / parser / model version | Deterministic? | Validation | Reversible? | Lineage event |

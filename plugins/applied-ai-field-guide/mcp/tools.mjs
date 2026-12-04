@@ -9,11 +9,13 @@ import {
   cleanupNewFile,
   digest,
   initializeEngagement,
+  isClassificationWithinBoundary,
   loadConfig,
   loadEngagement,
   mutateEngagement,
   readWorkspaceFile,
   requireClassification,
+  requireEngagementModelContextPolicy,
   requireIdentifier,
   requireString,
   safeGuideFile,
@@ -39,7 +41,6 @@ const routingSchema = {
   },
 };
 const sourceAuthorityStatuses = new Set(["system_of_record", "authoritative_policy", "owner_attested", "observed", "supporting", "unverified"]);
-const classificationRank = new Map([["public", 0], ["internal", 1], ["confidential", 2], ["restricted", 3]]);
 const dispositionsByKind = new Map([
   ["engagement_disposition", new Set(["continue_discovery", "bounded_kickoff", "defer", "stop"])],
   ["artifact_review", new Set(["accept", "reject", "revise"])],
@@ -202,10 +203,10 @@ function validateSchemaValue(schema, value, field) {
   if (schema.type === "object") {
     if (!value || typeof value !== "object" || Array.isArray(value)) throw new GuideError("INVALID_INPUT", `${field} must be an object`);
     const properties = schema.properties || {};
-    const unknown = Object.keys(value).filter((key) => !(key in properties));
+    const unknown = Object.keys(value).filter((key) => !Object.hasOwn(properties, key));
     if (schema.additionalProperties === false && unknown.length > 0) throw new GuideError("INVALID_INPUT", `${field} contains unknown fields`, { unknown });
     for (const required of schema.required || []) {
-      if (!(required in value)) throw new GuideError("INVALID_INPUT", `${field}.${required} is required`);
+      if (!Object.hasOwn(value, required)) throw new GuideError("INVALID_INPUT", `${field}.${required} is required`);
     }
     for (const [key, item] of Object.entries(value)) validateSchemaValue(properties[key], item, `${field}.${key}`);
     return;
@@ -292,15 +293,6 @@ function requireRfc3339Timestamp(value, field) {
   const expected = Date.UTC(year, month - 1, day, hour, minute, second, milliseconds) - offset;
   if (Date.parse(candidate) !== expected) throw new GuideError("INVALID_INPUT", `${field} contains an invalid RFC 3339 timestamp`);
   return new Date(expected).toISOString();
-}
-
-function requireEngagementModelContextPolicy(config, state) {
-  if (state.engagement.classification === "restricted") {
-    throw new GuideError("RESTRICTED_CONTENT_DENIED", "restricted engagements are unsupported at this model-visible boundary");
-  }
-  if (state.engagement.classification === "confidential" && !config.allowConfidentialModelContext) {
-    throw new GuideError("MODEL_CONTEXT_POLICY_DENIED", "confidential engagement use requires allow_confidential_model_context in the machine-local plugin configuration");
-  }
 }
 
 export function nextMove(state) {
@@ -633,8 +625,7 @@ async function sourceRegister(config, input) {
     throw new GuideError("MODEL_CONTEXT_POLICY_DENIED", "confidential source metadata or excerpts require allow_confidential_model_context in the machine-local plugin configuration");
   }
   return mutateEngagement(config, input.engagement_id, input.operation_id, input, "source_registered", (state) => {
-    requireEngagementModelContextPolicy(config, state);
-    if (classificationRank.get(classification) > classificationRank.get(state.engagement.classification)) {
+    if (!isClassificationWithinBoundary(classification, state.engagement.classification)) {
       throw new GuideError("CLASSIFICATION_BOUNDARY_VIOLATION", `source classification ${classification} exceeds the ${state.engagement.classification} engagement boundary`);
     }
     assertGloballyAvailableId(state, sourceId, "source");
@@ -677,7 +668,6 @@ async function artifactSaveRevision(config, input) {
   let createdFile = false;
   try {
     return await mutateEngagement(config, input.engagement_id, input.operation_id, input, "artifact_revision_saved", async (state, paths) => {
-      requireEngagementModelContextPolicy(config, state);
       assertGloballyAvailableId(state, artifactId, "artifact");
       const priorRevisions = state.artifacts.filter(({ artifact_id: id }) => id === artifactId);
       const artifactType = requireString(input.artifact_type, "artifact_type", { max: 100 });
@@ -808,7 +798,6 @@ async function decisionRecord(config, input) {
   if (!dispositionsByKind.get(kind).has(disposition)) throw new GuideError("INVALID_INPUT", `disposition ${disposition} is not valid for ${kind}`);
   const decidedAt = requireRfc3339Timestamp(input.decided_at, "decided_at");
   return mutateEngagement(config, input.engagement_id, input.operation_id, input, "decision_recorded", (state) => {
-    requireEngagementModelContextPolicy(config, state);
     assertGloballyAvailableId(state, decisionId, "decision");
     if (state.decisions.some(({ decision_id: id }) => id === decisionId)) throw new GuideError("DECISION_CONFLICT", `decision ${decisionId} already exists`);
     const evidenceRefs = requireKnownRefs(state, input.evidence_refs, "evidence_refs");
@@ -922,7 +911,6 @@ async function decisionPacketExport(config, input) {
   let createdFile = false;
   try {
     return await mutateEngagement(config, input.engagement_id, input.operation_id, input, "decision_packet_exported", async (state, paths) => {
-      requireEngagementModelContextPolicy(config, state);
       const latest = latestArtifacts(state);
       const accepted = acceptedArtifacts(state);
       const stale = staleArtifacts(state);

@@ -63,6 +63,10 @@ try {
     await page.getByRole("heading", { name: "4a. Treat derived business state as a revisable claim", exact: true }).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `data readiness overflow at ${width}`);
     if (screenshotDirectory) await page.screenshot({ path: path.join(screenshotDirectory, `data-readiness-${width}.png`), fullPage: true });
+    await page.goto(`${origin}${base}/funding-ai-for-accepted-outcomes/`);
+    await page.getByRole("heading", { name: "Opportunity register", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Worked choice at a fictional distributor", exact: true }).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `executive guide overflow at ${width}`);
     await page.goto(`${origin}${base}/labs/invoice-review/`);
     await page.locator("#invoice").waitFor();
     await page.locator("#reviewer").fill("Fictional reviewer"); await page.locator("#rationale").fill("Checked the final invoice against the source.");

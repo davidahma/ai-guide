@@ -84,11 +84,15 @@ export function createEmbeddingHybridCandidate({ embed, name = "embedding-hybrid
       .sort((left, right) => right.score - left.score || left.document.source_id.localeCompare(right.document.source_id))
       .slice(0, query.top_k);
 
-    metrics.request_count += 1;
-    if (embedded.input_tokens !== undefined) {
-      if (!Number.isInteger(embedded.input_tokens) || embedded.input_tokens < 0) throw new Error("embed input_tokens must be a non-negative integer when supplied");
+    if (embedded.input_tokens !== undefined && (!Number.isSafeInteger(embedded.input_tokens) || embedded.input_tokens < 0)) {
+      throw new Error("embed input_tokens must be a non-negative safe integer when supplied");
+    }
+    if (embedded.input_tokens === undefined) {
+      metrics.input_tokens = null;
+    } else if (metrics.request_count === 0 || metrics.input_tokens !== null) {
       metrics.input_tokens = (metrics.input_tokens ?? 0) + embedded.input_tokens;
     }
+    metrics.request_count += 1;
     return {
       case_id: query.case_id,
       disposition: ranked.length ? "evidence_found" : "insufficient_evidence",
@@ -131,29 +135,39 @@ export function createOpenAICompatibleEmbedder({ endpoint, apiKey, model, inputU
     if (!Array.isArray(inputs) || !inputs.length || inputs.some((item) => typeof item !== "string" || !item)) throw new Error("embedding inputs must be non-empty strings");
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-    let response;
+    let payload;
     try {
-      response = await fetchImpl(parsed, {
+      const response = await fetchImpl(parsed, {
         method: "POST",
+        redirect: "error",
         headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
         body: JSON.stringify({ model, input: inputs }),
         signal: controller.signal,
       });
+      if (!response?.ok) throw new Error(`embedding request failed with status ${response?.status ?? "unknown"}`);
+      payload = await response.json();
     } finally {
       clearTimeout(timer);
     }
-    if (!response?.ok) throw new Error(`embedding request failed with status ${response?.status ?? "unknown"}`);
-    const payload = await response.json();
     const rows = payload?.data;
     if (!Array.isArray(rows) || rows.length !== inputs.length) throw new Error("embedding response has an unexpected number of vectors");
-    const vectors = rows
-      .slice()
-      .sort((left, right) => left.index - right.index)
-      .map((row, index) => vector(row?.embedding, `provider embedding ${index}`));
+    const vectors = new Array(inputs.length);
+    for (const row of rows) {
+      const index = row?.index;
+      if (!Number.isInteger(index) || index < 0 || index >= vectors.length || vectors[index] !== undefined) {
+        throw new Error("embedding response indices must cover each input exactly once");
+      }
+      vectors[index] = vector(row.embedding, `provider embedding ${index}`);
+    }
     const inputTokens = payload?.usage?.prompt_tokens;
-    if (inputTokens !== undefined && (!Number.isInteger(inputTokens) || inputTokens < 0)) throw new Error("embedding response usage.prompt_tokens must be a non-negative integer");
+    if (inputTokens !== undefined && (!Number.isSafeInteger(inputTokens) || inputTokens < 0)) {
+      throw new Error("embedding response usage.prompt_tokens must be a non-negative safe integer");
+    }
     metrics.request_count += 1;
-    if (inputTokens !== undefined) {
+    if (inputTokens === undefined) {
+      metrics.input_tokens = null;
+      metrics.estimated_external_api_cost_usd = null;
+    } else if (metrics.input_tokens !== null) {
       metrics.input_tokens += inputTokens;
       if (inputUsdPerMillion !== null) metrics.estimated_external_api_cost_usd = Number(((metrics.input_tokens * inputUsdPerMillion) / 1_000_000).toFixed(8));
     }

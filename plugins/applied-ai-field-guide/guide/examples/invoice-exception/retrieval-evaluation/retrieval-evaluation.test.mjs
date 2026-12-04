@@ -203,8 +203,46 @@ test("the explicit provider adapter is unavailable without valid configuration a
   assert.equal(report.candidate_runtime.provider.request_count, 9);
   assert.equal(report.candidate_runtime.provider.input_tokens, 168);
   assert.equal(report.metrics.estimated_external_api_cost_usd, 0.000336);
-  assert.ok(requests.every(({ url, init }) => url === "https://provider.example/v1/embeddings" && init.headers.authorization === "Bearer test-key"));
+  assert.ok(requests.every(({ url, init }) => url === "https://provider.example/v1/embeddings" && init.headers.authorization === "Bearer test-key" && init.redirect === "error"));
   assert.ok(requests.every(({ init }) => !JSON.parse(init.body).input.slice(1).some((text) => text.includes("Southwind") || text.includes("nightly check"))));
+});
+
+test("embedding body reads share the request deadline", async () => {
+  const embed = createOpenAICompatibleEmbedder({
+    endpoint: "https://provider.example/v1/embeddings",
+    apiKey: "test-key",
+    model: "fixture-model",
+    timeoutMs: 20,
+    fetchImpl: async (_url, { signal }) => ({
+      ok: true,
+      json: () => new Promise((_, reject) => {
+        signal.addEventListener("abort", () => reject(new Error("body read aborted")), { once: true });
+      }),
+    }),
+  });
+  await assert.rejects(embed(["fixture query"]), /body read aborted/);
+});
+
+test("embedding rows are uniquely indexed and missing provider usage stays unknown", async () => {
+  const responses = [
+    { data: [{ index: 0, embedding: [1, 0] }, { index: 0, embedding: [0, 1] }] },
+    { data: [{ index: 1, embedding: [0, 1] }, { index: 0, embedding: [1, 0] }] },
+    { data: [{ index: 0, embedding: [1, 0] }, { index: 1, embedding: [0, 1] }], usage: { prompt_tokens: 10 } },
+  ];
+  const embed = createOpenAICompatibleEmbedder({
+    endpoint: "https://provider.example/v1/embeddings",
+    apiKey: "test-key",
+    model: "fixture-model",
+    inputUsdPerMillion: 2,
+    fetchImpl: async () => ({ ok: true, json: async () => responses.shift() }),
+  });
+  const inputs = ["fixture query", "fixture document"];
+  await assert.rejects(embed(inputs), /indices must cover each input exactly once/);
+  assert.deepEqual(await embed(inputs), { vectors: [[1, 0], [0, 1]] });
+  await embed(inputs);
+  assert.equal(embed.metrics().request_count, 2);
+  assert.equal(embed.metrics().input_tokens, null);
+  assert.equal(embed.metrics().estimated_external_api_cost_usd, null);
 });
 
 test("unsafe candidates fail even when they add a relevant result", () => {

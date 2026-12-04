@@ -13,7 +13,7 @@ The brief says “automatically correct and post invoices.” The reviewer shows
 
 | You need to… | Start here | Leave with |
 | --- | --- | --- |
-| **Decide what to fund** | [Executive funding guide](guide/funding-ai-for-accepted-outcomes.md) and the [scorecard](guide/ai-value-engineering-scorecard.md) | One next test, what stays blocked, and who decides |
+| **Decide what to fund** | [Executive funding guide](guide/funding-ai-for-accepted-outcomes.md) and the [scorecard](guide/ai-value-engineering-scorecard.md) | Compare several workflow candidates and choose one next test with a decision owner |
 | **Review an inherited system** | [Application and platform baseline](templates/production-service-readiness.md#application-and-platform-baseline) | What the platform already proves, what still needs checking, and when to recheck |
 | **Decide where AI could help** | [Discovery and Value](playbooks/01-discovery-and-value.md), then [mechanism selection](library/12-software-architecture-and-intelligence-selection.md) | An observed decision, accepted outcome, verifier, value hypothesis, and simplest plausible mechanism |
 | **Build a useful first feature** | [Build one vertical slice](playbooks/02-solution-and-delivery.md#5-build-a-vertical-slice) and try the [invoice review lab](examples/invoice-exception/document-review/README.md) | One bounded path through real inputs, a usable review surface, failure behavior, and test cases |
@@ -94,7 +94,7 @@ After the workflow and value are accepted, choose a [business-flow pattern](solu
 The guide is complete as documentation. To install its sixteen optional skills, run from your project with Node.js 22.20 or later:
 
 ```bash
-npx skills@1.9.0 add davidahma/ai-guide@v2.5.0
+npx skills@1.9.0 add davidahma/ai-guide@v2.6.0
 ```
 
 Commit the lockfile so a restore uses the recorded commit. Skills grant no authority or evidence. Give an agent [AGENTS.md](AGENTS.md).

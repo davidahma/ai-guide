@@ -247,6 +247,10 @@ test("the executive route and worked engagement distinguish funding evidence fro
   }
   assert.match(source, /12 Factors of AI Value Engineering/);
   assert.match(source, /invoice-exception engagement/);
+  const fundingHtml = await readFile(path.join(outputRoot, "funding-ai-for-accepted-outcomes", "index.html"), "utf8");
+  assert.match(fundingHtml, /id="opportunity-register"/);
+  assert.match(fundingHtml, /id="worked-choice-at-a-fictional-distributor"/);
+  assert.match(fundingHtml, /Finance reconciles an incremental credit/);
 });
 
 test("public lifecycle views preserve one canonical sequence and label compressed alternatives", async () => {

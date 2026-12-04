@@ -29,6 +29,8 @@ test("search reaches canonical uncataloged chapters and canonical validation is 
   const redesign = await call("guide_search", { query: "Workflow step redesign", limit: 10 });
   assert.ok(redesign.results.some((item) => item.path === "templates/discovery-pack.md" && item.section === "Workflow step redesign"), JSON.stringify(redesign));
   for (const [query, expectedPath, expectedSection] of [
+    ["Opportunity register", "guide/funding-ai-for-accepted-outcomes.md", "Opportunity register"],
+    ["Forecast input example", "templates/data-readiness-assessment.md", "Forecast input example"],
     ["Application and platform baseline", "templates/production-service-readiness.md", "Application and platform baseline"],
     ["Verify the application foundations you inherit", "library/17-enterprise-integration-and-scale-reality.md", "Verify the application foundations you inherit"],
     ["Operating-model hypotheses", "templates/workflow-portfolio-review.md", "Operating-model hypotheses"],
@@ -64,6 +66,10 @@ test("search reaches canonical uncataloged chapters and canonical validation is 
   const save = { ...base, operation_id: "save-routing", artifact_id: "native-design", artifact_type: "native-record", format: "md", content: "# Design\n\nFictional team record.", routing: { covers: ["field-observation"], rationale: "Reviewed source notes cover observation", applicability: "applicable" } };
   await assert.rejects(() => call("artifact_save_revision", save), (error) => error.code === "ROUTING_EVIDENCE_REQUIRED");
   await assert.rejects(() => call("artifact_save_revision", { ...save, depends_on: ["native-note"], routing: { ...save.routing, covers: ["production-service-readiness"], applicability: "no_external_integration" } }), (error) => error.code === "INVALID_INPUT");
+  await assert.rejects(
+    () => call("artifact_save_revision", { ...save, depends_on: ["native-note"], routing: { ...save.routing, constructor: "undeclared" } }),
+    (error) => error.code === "INVALID_INPUT" && error.message.includes("unknown fields"),
+  );
   const saved = await call("artifact_save_revision", { ...save, depends_on: ["native-note"] });
   assert.deepEqual(saved.artifact.routing.covers, ["field-observation"]);
   const next = await call("next_field_move", { engagement_id: "practice-test" });
@@ -599,6 +605,12 @@ test("the local workspace preserves authority, immutable history, process safety
   assert.equal(replayedPacket.idempotent_replay, true);
   assert.equal(replayedPacket.preview, undefined);
   assert.equal(replayedPacket.preview_omitted_from_replay, true);
+  await writeFile(configPath, `${JSON.stringify({ ...testConfig, allow_confidential_model_context: false })}\n`);
+  await assert.rejects(
+    () => callTool("decision_packet_export", { operation_id: "op-export-001", engagement_id: "northlake-claims", packet_id: "current-brief" }),
+    (error) => error.code === "MODEL_CONTEXT_POLICY_DENIED",
+  );
+  await assert.rejects(() => callTool("source_register", sourceInput), (error) => error.code === "MODEL_CONTEXT_POLICY_DENIED");
   assert.doesNotMatch(await readFile(path.join(engagementDirectory, "engagement-state.json"), "utf8"), /# Current Decision Packet/);
   await writeFile(configPath, `${JSON.stringify({ ...testConfig, max_write_bytes: 4096 })}\n`);
   const boundedPacket = await callTool("decision_packet_export", { operation_id: "op-export-bounded", engagement_id: "northlake-claims", packet_id: "bounded-brief" });
@@ -746,6 +758,26 @@ test("machine context policy, classification containment, and ambiguous stage pr
     engagement_id: "public-case", title: "Public synthetic case", tenant: "synthetic", workflow: "Test conservative routing",
     classification: "public", retention_summary: "Delete after test",
   });
+  const linkedEngagement = {
+    engagement_id: "linked-state", title: "Linked state", tenant: "synthetic", workflow: "Reject linked state on start",
+    classification: "public", retention_summary: "Delete after test",
+  };
+  const linkedDirectory = path.join(workspaceRoot, linkedEngagement.engagement_id);
+  await mkdir(linkedDirectory);
+  await symlink(path.join(workspaceRoot, "public-case", "engagement-state.json"), path.join(linkedDirectory, "engagement-state.json"));
+  await assert.rejects(() => callTool("engagement_start", linkedEngagement), (error) => error.code === "SYMLINK_DENIED");
+  const corruptEngagement = { ...linkedEngagement, engagement_id: "corrupt-state", title: "Corrupt state case" };
+  await callTool("engagement_start", corruptEngagement);
+  const corruptStatePath = path.join(workspaceRoot, corruptEngagement.engagement_id, "engagement-state.json");
+  const savedState = JSON.parse(await readFile(corruptStatePath, "utf8"));
+  const lostClassification = structuredClone(savedState);
+  delete lostClassification.engagement.classification;
+  await writeFile(corruptStatePath, JSON.stringify(lostClassification));
+  await assert.rejects(() => callTool("engagement_status", { engagement_id: corruptEngagement.engagement_id }), (error) => error.code === "STATE_INVALID");
+  await assert.rejects(() => callTool("engagement_start", corruptEngagement), (error) => error.code === "STATE_INVALID");
+  savedState.sources.push({ source_id: "mislabeled-source", classification: "confidential" });
+  await writeFile(corruptStatePath, JSON.stringify(savedState));
+  await assert.rejects(() => callTool("engagement_status", { engagement_id: corruptEngagement.engagement_id }), (error) => error.code === "STATE_INVALID");
   const baseSource = {
     operation_id: "source-boundary-001", engagement_id: "public-case", source_id: "source-boundary-001", title: "Synthetic source",
     kind: "synthetic", locator: "synthetic://source", owner: "test-owner", revision: "r1", authority_status: "unverified",

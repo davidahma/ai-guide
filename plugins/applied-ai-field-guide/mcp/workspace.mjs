@@ -16,7 +16,7 @@ import os from "node:os";
 import path from "node:path";
 
 const identifierPattern = /^[a-z][a-z0-9-]{2,63}$/;
-const allowedClassifications = new Set(["public", "internal", "confidential", "restricted"]);
+const classificationRank = new Map([["public", 0], ["internal", 1], ["confidential", 2], ["restricted", 3]]);
 const maxStateBytes = 5 * 1024 * 1024;
 const lockAttempts = 80;
 const lockRetryMs = 25;
@@ -47,10 +47,16 @@ export function requireIdentifier(value, field) {
 
 export function requireClassification(value, field = "classification") {
   const candidate = requireString(value, field, { min: 1, max: 32 });
-  if (!allowedClassifications.has(candidate)) {
+  if (!classificationRank.has(candidate)) {
     throw new GuideError("INVALID_INPUT", `${field} must be public, internal, confidential, or restricted`);
   }
   return candidate;
+}
+
+export function isClassificationWithinBoundary(classification, boundary) {
+  const rank = classificationRank.get(classification);
+  const boundaryRank = classificationRank.get(boundary);
+  return rank !== undefined && boundaryRank !== undefined && rank <= boundaryRank;
 }
 
 export function canonicalJson(value) {
@@ -180,9 +186,8 @@ export async function initializeEngagement(config, input) {
   };
   const paths = await engagementPaths(config, engagementId, { mustExist: false });
   return withEngagementLock(paths, async () => {
-    const existing = await readFile(paths.state, "utf8").catch((error) => error?.code === "ENOENT" ? null : Promise.reject(error));
-    if (existing !== null) {
-      const current = JSON.parse(existing);
+    const current = await readEngagementState(config, paths, { allowMissing: true });
+    if (current !== null) {
       if (digest(current.engagement) !== digest(engagement)) {
         throw new GuideError("ENGAGEMENT_CONFLICT", `engagement ${engagementId} already exists with different metadata`);
       }
@@ -210,19 +215,44 @@ export async function initializeEngagement(config, input) {
 
 export async function loadEngagement(config, engagementId) {
   const paths = await engagementPaths(config, engagementId);
-  await rejectSymlinkPath(config.workspaceRoot, paths.state);
-  const metadata = await stat(paths.state).catch(() => null);
-  if (!metadata?.isFile()) throw new GuideError("ENGAGEMENT_NOT_FOUND", `engagement ${paths.id} has no state record`);
-  if (metadata.size > maxStateBytes) throw new GuideError("STATE_TOO_LARGE", "engagement state exceeds the local safety limit");
+  return { paths, state: await readEngagementState(config, paths) };
+}
+
+async function readEngagementState(config, paths, { allowMissing = false } = {}) {
+  await rejectSymlinkPath(config.workspaceRoot, paths.state, true);
+  let handle;
   let state;
   try {
-    state = JSON.parse(await readFile(paths.state, "utf8"));
+    handle = await open(paths.state, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW | fsConstants.O_NONBLOCK);
+    const metadata = await handle.stat();
+    if (!metadata.isFile() || metadata.nlink !== 1) {
+      throw new GuideError("STATE_INVALID", "engagement state must be a singly linked regular file");
+    }
+    if (metadata.size > maxStateBytes) throw new GuideError("STATE_TOO_LARGE", "engagement state exceeds the local safety limit");
+    try {
+      state = JSON.parse(await handle.readFile("utf8"));
+    } catch {
+      throw new GuideError("STATE_INVALID", "engagement state cannot be read as JSON");
+    }
   } catch (error) {
-    throw new GuideError("STATE_INVALID", `engagement state cannot be parsed: ${error.message}`);
+    if (error?.code !== "ENOENT") throw error;
+    if (allowMissing) return null;
+    throw new GuideError("ENGAGEMENT_NOT_FOUND", `engagement ${paths.id} has no state record`);
+  } finally {
+    await handle?.close();
   }
   if (state?.engagement?.engagement_id !== paths.id) throw new GuideError("STATE_INVALID", "engagement state identity does not match its directory");
   assertStateIntegrity(state);
-  return { paths, state };
+  return state;
+}
+
+export function requireEngagementModelContextPolicy(config, state) {
+  if (state.engagement.classification === "restricted") {
+    throw new GuideError("RESTRICTED_CONTENT_DENIED", "restricted engagements are unsupported at this model-visible boundary");
+  }
+  if (state.engagement.classification === "confidential" && !config.allowConfidentialModelContext) {
+    throw new GuideError("MODEL_CONTEXT_POLICY_DENIED", "confidential engagement use requires allow_confidential_model_context in the machine-local plugin configuration");
+  }
 }
 
 export async function mutateEngagement(config, engagementId, operationId, operationInput, eventType, mutator) {
@@ -230,6 +260,7 @@ export async function mutateEngagement(config, engagementId, operationId, operat
   const paths = await engagementPaths(config, engagementId);
   return withEngagementLock(paths, async () => {
     const loaded = await loadEngagement(config, engagementId);
+    requireEngagementModelContextPolicy(config, loaded.state);
     const inputDigest = digest(operationInput);
     const prior = loaded.state.operations?.[opId];
     if (prior) {
@@ -312,8 +343,13 @@ async function ensureContainedDirectory(root, directory) {
 
 function assertStateIntegrity(state) {
   if (!state || typeof state !== "object" || Array.isArray(state)) throw new GuideError("STATE_INVALID", "engagement state must be an object");
+  const classification = state.engagement.classification;
+  if (!classificationRank.has(classification)) throw new GuideError("STATE_INVALID", "engagement state requires a recognized classification");
   for (const field of ["sources", "artifacts", "decisions", "events"]) {
     if (!Array.isArray(state[field])) throw new GuideError("STATE_INVALID", `engagement state ${field} must be an array`);
+  }
+  if (state.sources.some((source) => !isClassificationWithinBoundary(source?.classification, classification))) {
+    throw new GuideError("STATE_INVALID", "saved source classification exceeds or has no recognized engagement boundary");
   }
   if (!state.operations || typeof state.operations !== "object" || Array.isArray(state.operations)) throw new GuideError("STATE_INVALID", "engagement state operations must be an object");
   const owners = new Map([[state.engagement.engagement_id, "engagement"]]);

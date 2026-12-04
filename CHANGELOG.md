@@ -4,6 +4,16 @@ Notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-04
+
+- Add an enterprise opportunity register and a worked funding decision to the executive guide. Compare three distributor workflows and route the selected review-only trial through workflow qualification.
+- Align discovery economics with the value case. Track released capacity, attributable downstream effects, and overlapping benefit claims before evaluating an investment.
+- Add a point-in-time forecast example to data readiness and make both routes discoverable in the packaged Guide.
+- Harden local plugin policy checks on replay, state loading, persisted classifications, and closed request schemas.
+- Reject duplicate evaluation cases, unbound evaluator dependencies, and unsupported readiness claims at release. Check invoice identity before proposal and preserve readback when trace delivery fails. Enforce embedding response deadlines and validate result indices and usage.
+- Update DOMPurify to address the advisory reported in the site dependency tree. Rerun the five invoice regressions and bind the report to the release lockfile.
+- Net file-count change for the consolidation layers is zero.
+
 ## [2.5.0] - 2026-11-25
 
 - Bind executed deployment qualification to its frozen policy, disjoint case partitions, observed results and exact promotion scope. Check reference label authority at the release decision.
@@ -406,7 +416,9 @@ Notable changes to this project are recorded here.
 - Add a transactional invoice-exception reference with executable policy, runtime, contract, and adversarial replay tests.
 - Add a dated evidence ledger with explicit source-quality and claim boundaries.
 
-[Unreleased]: https://github.com/davidahmann/applied-ai-field-guide/compare/v2.4.7...HEAD
+[Unreleased]: https://github.com/davidahma/ai-guide/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/davidahma/ai-guide/compare/v2.5.0...v2.6.0
+[2.5.0]: https://github.com/davidahma/ai-guide/releases/tag/v2.5.0
 [2.4.7]: https://github.com/davidahmann/applied-ai-field-guide/compare/v2.4.6...v2.4.7
 [2.4.6]: https://github.com/davidahmann/applied-ai-field-guide/compare/v2.4.5...v2.4.6
 [2.4.5]: https://github.com/davidahmann/applied-ai-field-guide/compare/v2.4.4...v2.4.5

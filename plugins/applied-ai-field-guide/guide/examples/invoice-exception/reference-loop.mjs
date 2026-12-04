@@ -26,6 +26,7 @@ const runtimeBudget = Object.freeze({
   maxSteps: 12,
   maxWallTimeMs: 90000,
   maxRecoveryWallTimeMs: 5000,
+  maxTraceDeliveryMs: 250,
 });
 
 function canonical(value) {
@@ -165,6 +166,7 @@ export async function runInvoiceException(input, deps) {
   assertContract(input, deps);
 
   const trace = [];
+  let traceDeliveryFailure;
   const startedAtMs = deps.monotonicNowMs();
   const startedAtWallClockMs = Date.now();
   const runId = randomUUID();
@@ -225,12 +227,39 @@ export async function runInvoiceException(input, deps) {
       ...(stopReason ? { stop_reason: stopReason } : {}),
     };
     trace.push(event);
-    if (deps.emit) await deps.emit(event);
+    if (!deps.emit || traceDeliveryFailure) return;
+    const controller = new AbortController();
+    let deadline;
+    try {
+      await Promise.race([
+        Promise.resolve().then(() => deps.emit(structuredClone(event), { signal: controller.signal })),
+        new Promise((_, reject) => {
+          deadline = setTimeout(() => {
+            controller.abort();
+            reject(new Error("trace delivery deadline exceeded"));
+          }, runtimeBudget.maxTraceDeliveryMs);
+        }),
+      ]);
+    } catch {
+      // The local trace still records what happened. A sink outage cannot decide the
+      // outcome or prevent reconciliation of an already-dispatched effect.
+      traceDeliveryFailure = { first_undelivered_span_id: spanId, state };
+    } finally {
+      clearTimeout(deadline);
+    }
   };
 
   const terminal = async (state, reason, artifacts = {}) => {
     await transition(state, { stop_reason: reason });
-    return { run_id: runId, operation_id: operationId, state, stop_reason: reason, trace, ...artifacts };
+    return {
+      run_id: runId,
+      operation_id: operationId,
+      state,
+      stop_reason: reason,
+      trace,
+      ...(traceDeliveryFailure ? { trace_delivery_failure: traceDeliveryFailure } : {}),
+      ...artifacts,
+    };
   };
 
   const budgetViolation = ({ includeSteps = true } = {}) => {
@@ -344,18 +373,11 @@ export async function runInvoiceException(input, deps) {
   }
   budgetStop = await stopBeforeEffectIfOverBudget();
   if (budgetStop) return budgetStop;
-  await transition("evidence_loaded", {
-    source_revisions: [
-      { source_id: "invoice", revision_digest: digest(context.invoice.revision) },
-      { source_id: "finance_policy", revision_digest: digest(context.policy.revision) },
-    ],
-  });
-
-  if (context.invoice.tenant_id !== input.tenant_id) {
+  if (context?.invoice?.tenant_id !== input.tenant_id || context?.policy?.tenant_id !== input.tenant_id) {
     return terminal("escalated", "tenant_mismatch");
   }
-  if (context.policy.tenant_id !== input.tenant_id) {
-    return terminal("escalated", "tenant_mismatch");
+  if (context.invoice.invoice_id !== input.invoice_id) {
+    return terminal("escalated", "context_load_failed", { error_code: "CONTEXT_IDENTITY_MISMATCH" });
   }
   if (context.invoice.revision !== input.invoice_revision) {
     return terminal("escalated", "stale_invoice_revision");
@@ -363,6 +385,12 @@ export async function runInvoiceException(input, deps) {
   if (context.policy.current !== true) {
     return terminal("escalated", "stale_policy");
   }
+  await transition("evidence_loaded", {
+    source_revisions: [
+      { source_id: "invoice", revision_digest: digest(context.invoice.revision) },
+      { source_id: "finance_policy", revision_digest: digest(context.policy.revision) },
+    ],
+  });
 
   const proposal = await awaitBoundary(
     "propose_resolution",

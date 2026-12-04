@@ -113,6 +113,34 @@ test("ready status requires measured critical quality, coverage, approvals, and 
   assert.match(errors, /lacks passing coverage evidence/);
 });
 
+test("passing quality and coverage must agree with their measured thresholds", () => {
+  const candidate = structuredClone(invoiceManifest);
+  candidate.status = "ready";
+  candidate.decision.disposition = "continue";
+  candidate.quality_contract.unresolved_conditions = [];
+  assert.deepEqual(dataContextManifestSemanticErrors(candidate), []);
+
+  const [completeness, timeliness] = candidate.sources[0].quality.metrics;
+  Object.assign(completeness, { threshold_operator: ">=", threshold: 0.95, observed: 0.10 });
+  Object.assign(timeliness, { observed: 61 });
+  const segment = candidate.quality_contract.segment_coverage[0];
+  Object.assign(segment, { eligible_count: 100, observed_count: 1, minimum_coverage: 0.95 });
+  assert.equal(validate(candidate), true, JSON.stringify(validate.errors));
+  const errors = dataContextManifestSemanticErrors(candidate).join("\n");
+  assert.match(errors, /passes completeness without meeting the quality threshold/);
+  assert.match(errors, /passes timeliness without meeting the quality threshold/);
+  assert.match(errors, /passes without meeting minimum coverage/);
+
+  Object.assign(completeness, { threshold_operator: "not_applicable", threshold: null, observed: null });
+  Object.assign(segment, { eligible_count: 0, observed_count: 0, minimum_coverage: 0 });
+  assert.match(dataContextManifestSemanticErrors(candidate).join("\n"), /passes completeness without meeting the quality threshold/);
+  assert.match(dataContextManifestSemanticErrors(candidate).join("\n"), /passes without meeting minimum coverage/);
+  segment.observed_count = 1;
+  assert.match(dataContextManifestSemanticErrors(candidate).join("\n"), /observes more cases than are eligible/);
+  candidate.quality_contract.segment_coverage.push({ ...segment, status: "fail" });
+  assert.match(dataContextManifestSemanticErrors(candidate).join("\n"), /duplicates coverage for segment/);
+});
+
 test("operating monitors and economic decisions resolve to governed sources and options", () => {
   const candidate = structuredClone(manifest);
   candidate.operations.monitors[0].source_id = "missing_source";

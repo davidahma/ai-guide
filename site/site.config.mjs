@@ -207,7 +207,7 @@ export const pages = [
     navTitle: "Executive funding guide",
     title: "Funding AI Initiatives for Accepted Outcomes",
     description:
-      "An executive guide to funding, reshaping, expanding, pausing, or stopping AI work through owned outcomes, evidence, economics, risk, and operations.",
+      "An executive guide to choosing the first AI workflow to investigate and funding further work based on outcomes, evidence, cost, and operating risk.",
   },
   {
     route: "/ai-data-readiness/",
