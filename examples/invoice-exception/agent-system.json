@@ -55,42 +55,42 @@
       "uri": "./behavior-bundle.json",
       "version": "3.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
     },
     "prompt_bundle": {
       "component_id": "invoice_prompt_bundle",
       "uri": "./behavior-bundle.json",
       "version": "1.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
     },
     "harness": {
       "component_id": "invoice_harness",
       "uri": "./behavior-bundle.json",
       "version": "3.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
     },
     "context_policy": {
       "component_id": "invoice_context_policy",
       "uri": "./behavior-bundle.json",
       "version": "3.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
     },
     "tool_bundle": {
       "component_id": "invoice_tool_bundle",
       "uri": "./behavior-bundle.json",
       "version": "3.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
     },
     "guardrail_policy": {
       "component_id": "invoice_guardrail_policy",
       "uri": "./behavior-bundle.json",
       "version": "3.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
     }
   },
   "workflow": {

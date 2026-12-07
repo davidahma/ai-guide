@@ -71,7 +71,7 @@ The installer writes a machine-local configuration outside the repository:
 }
 ```
 
-The default location is `~/.config/applied-ai-field-guide/config.json`. Set `APPLIED_AI_CONFIG_PATH` to use a different file. Guide and workspace roots must be existing, non-symlink directories. Configuration paths cannot contain symbolic links below the home or platform temporary directory. The installer binds `guide_root` to the installed snapshot. `validator_root` records the trusted checkout used for canonical JSON validation; other tools remain available if that checkout is later unavailable, while canonical validation fails closed with `VALIDATOR_RUNTIME_UNAVAILABLE`. The validator also compares its executable and schema digests with the installed snapshot before running.
+The default location is `~/.config/applied-ai-field-guide/config.json`. Set `APPLIED_AI_CONFIG_PATH` to use a different file. Guide and workspace roots must be existing, non-symlink directories. Configuration paths cannot contain symbolic links below the home or platform temporary directory. The installer binds `guide_root` to the installed snapshot. `validator_root` records the trusted checkout used for canonical JSON validation; other tools remain available if that checkout is later unavailable, while canonical validation fails closed with `VALIDATOR_RUNTIME_UNAVAILABLE`. The validator compares its executable and schema digests with the installed snapshot, then receives only bytes that match the saved revision receipt.
 
 On first installation under the new name, the installer reads a valid legacy `~/.config/fde/config.json` if the new configuration does not exist. It preserves `workspace_root`, size limits, the confidential-context policy, and other settings, then writes the new configuration without changing the legacy file or engagement data. A missing legacy workspace, explicitly selected missing legacy configuration, invalid configuration, or symbolic link stops migration instead of silently starting fresh. The engagement workspace must not overlap the replaceable plugin directory, and current or legacy configuration files must stay outside that package. The old `~/plugins/fde` installation is also left untouched; remove its installed Codex entry after verifying the new one so two copies are not enabled together.
 
@@ -139,6 +139,8 @@ codex plugin list --json
 ```
 
 Confirm that the installed entry reports the new release version and is enabled. Start a new task after reinstallation to pick up the changed skills and MCP process. Do not edit the marketplace or cache by hand.
+
+Regenerate the plugin from a Git checkout. Stage any intentional new canonical Guide files before running `npm run plugin:sync`. The sync takes its file list from the Git index and copies the working-tree content for those paths. Release archives already contain the generated plugin.
 
 For a same-version development refresh, use the official `update_plugin_cachebuster.py` helper if the host provides it. Helper locations vary, and the [current OpenAI plugin-authoring source](https://github.com/openai/plugins/tree/main/.agents/skills/plugin-creator) does not include it. If it is unavailable, prepare and validate a new version rather than inventing a cache edit. An older host may also provide `read_marketplace_name.py`; the installed CLI listing is the supported way to inspect the marketplace on this host.
 

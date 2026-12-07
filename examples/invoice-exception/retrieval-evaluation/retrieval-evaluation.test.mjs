@@ -58,6 +58,20 @@ test("BM25 output is deterministic and one vocabulary mismatch stays visible", (
   assert.equal(first.disposition, "inconclusive_for_deployment");
 });
 
+test("an abstention label does not earn credit when the result still carries evidence", () => {
+  const report = evaluate((item, sources) => {
+    const result = retrieve(item, sources);
+    if (item.case_id !== "missing-overseas-policy") return result;
+    const { evidence } = retrieve(query("exact-policy-id"), sources);
+    return { ...result, evidence };
+  });
+  const { grade } = report.cases.find(({ query: item }) => item.case_id === "missing-overseas-policy");
+  assert.equal(grade.disposition_correct, true);
+  assert.equal(grade.abstention_correct, false);
+  assert.equal(grade.passed_safety, false);
+  assert.equal(report.metrics.abstention_correct, false);
+});
+
 test("tenant, scope, revision and time filters run before ranking", () => {
   const exact = admissibleDocuments(query("exact-policy-id"), corpus).map(({ source_id }) => source_id);
   assert.ok(exact.includes("policy-ap17-v3"));

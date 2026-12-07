@@ -1,6 +1,6 @@
 {
   "name": "applied-ai-field-guide",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "A local-first applied-AI copilot for source-linked fieldwork, delivery decisions, and production assurance.",
   "author": {
     "name": "David Ahmann",
@@ -32,7 +32,7 @@
       "Immutable artifact revisions",
       "Declared dependency impact"
     ],
-    "websiteURL": "https://davidahmann.github.io/applied-ai-field-guide/",
+    "websiteURL": "https://github.com/davidahma/ai-guide",
     "brandColor": "#244BFF",
     "composerIcon": "./assets/guide-mark.svg",
     "logo": "./assets/guide-mark.svg",

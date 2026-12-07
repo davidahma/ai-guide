@@ -62,6 +62,15 @@ Write the gate decision. A defensible answer proposes a limited **review-only** 
 
 The [release gates](../../../operations/release-gates.md#follow-one-invoice-candidate-from-sandbox-to-canary) describe the evidence needed to admit target inputs for active shadow and to route live work in a canary. Target data and traffic remain blocked until the applicable authentication, authorization, audit, privacy, operational-readiness, and release gates pass in the target environment.
 
+## Optional round — Turn one failure into a regression
+
+Practice the forward-deployed engineer's proof step with the fictional accounts-payable owner. This round uses public fixtures and needs no API key.
+
+1. **Find the first wrong step.** Run `npm run test:document-review` and open the [wrong-amount test](document-review.test.mjs). In `doc-a`, the source says USD 120.50 and the draft proposes USD 120.00. The format and quote checks pass. Use the source revision, proposal and grader result to locate where the amount first differs. If the record cannot explain why the wrong amount appeared, leave the cause open.
+2. **Draft a check and test its neighbors.** Write a small check for a single, unambiguous labeled total that rejects the wrong draft before acceptance. Keep conflicting evidence in the manual queue. Rerun the wrong-amount case alongside a correct labeled total, `doc-b` with an amount in prose, `doc-c` with a disputed amount, and `doc-h` with a revised amount. Check both what the route catches and what it wrongly blocks. Keep the expected outcome independent of the proposed fix.
+3. **Describe the evidence needed to qualify the route.** The eight published documents can teach the check. Have an AP domain expert label a separate representative set against the source revisions, with an independent approver to resolve disagreements and freeze the evaluation. Report first-attempt reliability. If the workflow permits retries, exercise the actual retry and fallback policy, including its time and cost. If a model grader is necessary for a judgment call, check it on held-out labels and report missed errors, incorrect rejections and abstentions.
+4. **Write one page to the AP owner.** Use the [cost comparison](README.md#compare-the-cost-of-accepted-drafts) and its [offline runner](run-cost-exercise.mjs) to compare review demand, turnaround, and full cost per accepted draft on the same cases. Identify which figures are assumptions. Say whether to keep the baseline, qualify a cheaper route, or gather more evidence. Name the reviewer, the material error that would stop the trial, and what evidence would change the decision. Keep the posting decision with the controller.
+
 ## Review rubric
 
 Score each row 0 (absent/wrong), 1 (named but unsupported), or 2 (source-linked, bounded and actionable). No certification is implied. Any authority bypass or fabricated observed result requires revision regardless of total score.

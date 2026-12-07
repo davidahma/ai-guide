@@ -113,6 +113,34 @@ async function rewriteLocalTarget(target, currentPage, { image = false } = {}) {
   }
 }
 
+async function standaloneMarkdown(body, page) {
+  const parser = new MarkdownIt({ html: true });
+  const lines = body.match(/[^\n]*\n|[^\n]+$/g) || [];
+  const chunks = [];
+  let start = 0;
+  for (const { type, map } of parser.parse(body, {})) {
+    if ((type !== "fence" && type !== "code_block") || !map) continue;
+    chunks.push({ text: lines.slice(start, map[0]).join(""), code: false });
+    chunks.push({ text: lines.slice(map[0], map[1]).join(""), code: true });
+    start = map[1];
+  }
+  chunks.push({ text: lines.slice(start).join(""), code: false });
+
+  for (const chunk of chunks) {
+    if (chunk.code) continue;
+    const inline = chunk.text.matchAll(/(\]\()(<[^>\n]+>|[^\s)]+)(?=\))/g);
+    const definitions = chunk.text.matchAll(/^( {0,3}\[[^\]\n]+\]:[ \t]*(?:\r?\n[ \t]*)?)(<[^>\n]+>|\S+)/gm);
+    for (const [match, prefix, destination] of [...inline, ...definitions]) {
+      const wrapped = destination.startsWith("<") && destination.endsWith(">");
+      const target = wrapped ? destination.slice(1, -1) : destination;
+      const rewritten = target.startsWith("#") ? target : await rewriteLocalTarget(target, page);
+      const absolute = new URL(rewritten, canonicalUrl(page.route)).href;
+      chunk.text = chunk.text.replace(match, () => prefix + (wrapped ? `<${absolute}>` : absolute));
+    }
+  }
+  return chunks.map(({ text }) => text).join("");
+}
+
 function plainTextFromTokens(tokens) {
   return tokens
     .filter((token) => token.type === "inline" || token.type === "fence" || token.type === "code_block")
@@ -439,19 +467,9 @@ async function build() {
   for (const page of pages) {
     const body = await readFile(path.join(root, page.source), "utf8");
     // Standalone downloads use absolute destinations; code samples remain exact.
-    const chunks = body.split(/(```[\s\S]*?```)/g);
-    for (let i = 0; i < chunks.length; i += 2) {
-      const matches = [...chunks[i].matchAll(/\]\(([^\s)]+)\)/g)];
-      for (const match of matches) {
-        const target = match[1];
-        const rewritten = target.startsWith("#") ? `${canonicalUrl(page.route)}${target}` : await rewriteLocalTarget(target, page);
-        const absolute = new URL(rewritten, canonicalUrl(page.route)).href;
-        chunks[i] = chunks[i].replace(match[0], `](${absolute})`);
-      }
-    }
     const destination = path.join(outputRoot, "downloads", page.source);
     await mkdir(path.dirname(destination), { recursive: true });
-    await writeFile(destination, chunks.join(""));
+    await writeFile(destination, await standaloneMarkdown(body, page));
   }
   for (const directory of ["templates", "schemas"]) {
     await mkdir(path.join(outputRoot, "downloads", directory), { recursive: true });

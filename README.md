@@ -94,7 +94,7 @@ After the workflow and value are accepted, choose a [business-flow pattern](solu
 The guide is complete as documentation. To install its sixteen optional skills, run from your project with Node.js 22.20 or later:
 
 ```bash
-npx skills@1.9.0 add davidahma/ai-guide@v2.6.0
+npx skills@1.9.0 add davidahma/ai-guide@v2.7.0
 ```
 
 Commit the lockfile so a restore uses the recorded commit. Skills grant no authority or evidence. Give an agent [AGENTS.md](AGENTS.md).

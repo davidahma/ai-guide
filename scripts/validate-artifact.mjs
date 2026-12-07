@@ -18,6 +18,7 @@ import { artifactTypes, artifactSemanticErrors } from "./artifact-types.mjs";
 import { parseStrictJson } from "./strict-json.mjs";
 
 const repositoryRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const maximumStdinBytes = 1024 * 1024 + 1;
 
 const profiles = new Set(["starter", "complete"]);
 const typeDefinitions = new Map([
@@ -101,6 +102,8 @@ function help() {
 Direct script equivalent:
   node scripts/validate-artifact.mjs validate <artifact.json> [--profile starter|complete] [--type TYPE] [--json]
 
+Use - with an explicit --type to validate bounded JSON from standard input.
+
 Types:
   ${artifactTypes.join(" | ")}
 
@@ -129,6 +132,7 @@ function parseArguments(argv) {
     else throw new Error("validate accepts one artifact path at a time");
   }
   if (!result.file) throw new Error("validate requires an artifact path");
+  if (result.file === "-" && !result.type) throw new Error("standard input requires an explicit --type");
   if (!profiles.has(result.profile)) throw new Error(`unknown profile ${result.profile}`);
   if (result.type && !typeDefinitions.has(result.type)) throw new Error(`unknown artifact type ${result.type}`);
   return result;
@@ -184,10 +188,11 @@ function formatAjvErrors(errors = []) {
 
 export async function validateArtifact({ file, profile = "complete", type = null }) {
   if (!profiles.has(profile)) return { ok: false, profile, type, errors: [`unknown profile ${profile}`] };
-  const inputPath = path.resolve(file);
+  const inputPath = file === "-" ? "-" : path.resolve(file);
+  if (inputPath === "-" && !type) return { ok: false, file: inputPath, profile, type, errors: ["standard input requires an explicit type"] };
   let document;
   try {
-    document = parseStrictJson(await readFile(inputPath, "utf8"));
+    document = parseStrictJson(inputPath === "-" ? await readStdin() : await readFile(inputPath, "utf8"));
   } catch (error) {
     return { ok: false, file: inputPath, profile, type, errors: [`cannot read valid JSON: ${error.message}`] };
   }
@@ -228,6 +233,17 @@ export async function validateArtifact({ file, profile = "complete", type = null
   return { ok: errors.length === 0, file: inputPath, profile, type: resolvedType, schema: definition.schema,
     validation_scope: profile === "starter" ? "starter_structure" : "single_artifact_contract",
     limitations: "Checks the fixed local schema and shared single-artifact invariants. Does not resolve referenced files, verify external authority or signatures, or authorize release. Run the repository/target release gate for cross-artifact bindings and evidence.", errors };
+}
+
+async function readStdin() {
+  const chunks = [];
+  let length = 0;
+  for await (const chunk of process.stdin) {
+    length += chunk.length;
+    if (length > maximumStdinBytes) throw new Error(`standard input exceeds ${maximumStdinBytes} bytes`);
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks, length).toString("utf8");
 }
 
 async function main() {

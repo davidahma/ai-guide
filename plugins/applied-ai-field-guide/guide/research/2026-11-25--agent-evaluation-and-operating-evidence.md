@@ -42,6 +42,17 @@ Use a versioned development subset for iteration and measure its misses against 
 - [OpenTelemetry core v1.42.0](https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.42.0) documents the move of GenAI conventions to the separate project. The [GenAI v0.1.0 release](https://github.com/open-telemetry/semantic-conventions-genai/releases/tag/v0.1.0) provides a specific interoperability target. Record the export schema and stability level, keep raw messages out of the default projection, and retain policy and independent outcome evidence under their own access and retention contracts.
 - [EU Digital Omnibus on AI, Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng), amends the AI Act, including applicability dates for high-risk categories. Use the official text and an accountable applicability decision for the actual jurisdiction, role and system. Document the evidence owner and the event or date that triggers reassessment. Guide controls support engineering review. The competent authority or accountable organization determines applicable obligations and conformity.
 
+<a id="r26-100"></a>
+## R26-100 — Compare full cost per accepted outcome
+
+Reviewed 2026-12-07. Recheck by 2027-06-07.
+
+- [Satya Nadella’s December 6 essay](https://snscratchpad.com/posts/two-frontiers-of-intelligence/) argues that businesses should evaluate the cost of achieving a verified outcome with a particular mix of intelligence, context, and tools. The Unilever claims example is a Microsoft partner account of comparable performance on its own benchmark. The essay gives no independent replication, workload distribution, or full cost figures. Use it as a reason to test a simpler route on owned cases under the same constraints.
+- [Anthropic’s January 9 agent-evaluation article](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) separates trial traces from changes independently observed in the environment. [Hamel Husain and Shreya Shankar’s September 18 evals guide](https://hamel.dev/evals-faq/) recommends reading traces to identify specific failures and checking automated graders against held-out human labels. The appropriate number of cases and confidence in a grader depend on the decision, case mix, and cost of errors.
+- Match the eligible population, outcome, source evidence and authority across routes. Use a trusted source check for amounts and permitted effects. Test each routing and escalation rule, measure missed defects and reviewer workload, and count costs on all eligible arrivals. Admit a model or grader only for the evidence it needs under approved data-use, retention and reuse terms.
+
 ## Changes to the Guide
 
 Use the existing evaluation chapters for comparative evidence and qualification, the existing retrieval lab for mutable data, and the current runbook and readiness review for containment, capability admission and applicable obligations.
+
+The [invoice cost exercise](../examples/invoice-exception/document-review/README.md#compare-the-cost-of-accepted-drafts) and [FDE practice round](../examples/invoice-exception/document-review/practice.md#optional-round-turn-one-failure-into-a-regression) apply R26-100 with scripted inputs. The [Northfield funding example](../guide/funding-ai-for-accepted-outcomes.md#worked-choice-at-a-fictional-distributor) shows when a lower verified unit cost can reopen a deferred decision.

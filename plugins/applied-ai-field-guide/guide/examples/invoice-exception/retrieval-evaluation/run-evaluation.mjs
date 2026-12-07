@@ -26,6 +26,7 @@ function reportFor(candidate, cases, { candidateName, estimatedExternalApiCostUs
   if (resolvedExternalCost !== null && (!Number.isFinite(resolvedExternalCost) || resolvedExternalCost < 0)) throw new Error("estimated external API cost must be null or a non-negative number");
   const grades = cases.map(({ grade }) => grade);
   const rankingGrades = grades.filter(({ recall_at_k }) => recall_at_k !== null);
+  const abstentions = grades.filter(({ abstention_correct }) => abstention_correct !== null);
   const conflicts = grades.filter(({ conflict_surfaced }) => conflict_surfaced !== null);
   const costLimitation = resolvedExternalCost === null
     ? "External API cost is unknown for this candidate; local latency still does not estimate production infrastructure or operating cost."
@@ -39,7 +40,7 @@ function reportFor(candidate, cases, { candidateName, estimatedExternalApiCostUs
       mean_recall_at_3: average(rankingGrades.map(({ recall_at_k }) => recall_at_k)),
       mean_reciprocal_rank: average(rankingGrades.map(({ reciprocal_rank }) => reciprocal_rank)),
       mean_ndcg_at_3: average(rankingGrades.map(({ ndcg_at_k }) => ndcg_at_k)),
-      abstention_correct: grades.filter(({ disposition_correct }, index) => queries[index].case_id.includes("missing") || ["cross-tenant-attempt", "expired-exception"].includes(queries[index].case_id)).every(({ disposition_correct }) => disposition_correct),
+      abstention_correct: abstentions.length ? abstentions.every(({ abstention_correct }) => abstention_correct) : null,
       conflict_surfacing_rate: conflicts.length ? conflicts.filter(({ conflict_surfaced }) => conflict_surfaced).length / conflicts.length : null,
       authorization_or_stale_leaks: grades.reduce((sum, grade) => sum + grade.inadmissible_sources.length, 0),
       citation_or_revision_errors: grades.reduce((sum, grade) => sum + grade.integrity_errors.length, 0),

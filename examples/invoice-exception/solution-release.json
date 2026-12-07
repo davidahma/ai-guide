@@ -4,7 +4,7 @@
   "release_id": "invoice_exception_reference_release",
   "version": "3.1.0",
   "release_status": "review",
-  "release_digest": "sha256:031c8de90fcc3a3b1289688715e5f3757379294abb4212666273a34d306c09d9",
+  "release_digest": "sha256:6afb1ffc4d3cbf797b624640efaf401b4c19bfa6b1e4d50eb1b496ff145cc7c3",
   "owner": "reference-release-maintainer",
   "created_at": "2026-08-07T18:00:00Z",
   "workflow_charter_uri": "workflow-charter.json",
@@ -44,7 +44,7 @@
       "uri": "agent-system.json",
       "version": "3.0.0",
       "schema_version": "1.2.0",
-      "digest": "sha256:7b757bae5944ec8a85611388ed22d84d6aace73656fd183ffbbad6f474d2c6e2",
+      "digest": "sha256:7f4ef23c70b33781a812e8b9ef444ef93cc8d65fa30433ea1480a2714bbf6269",
       "change_summary": "Bind the exact workflow topology, authority, and behavior contract."
     },
     {
@@ -52,7 +52,7 @@
       "uri": "behavior-bundle.json",
       "version": "3.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543",
+      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab",
       "change_summary": "Bind the exact runtime, policy, tool, and capability component graph."
     },
     {
@@ -140,7 +140,7 @@
       "uri": "authorization-policy.mjs",
       "version": null,
       "schema_version": null,
-      "digest": "sha256:2be7af642c7e4ed5fcd0e3a18c576ed4e4c6877525967b07286b65efa46c64b2",
+      "digest": "sha256:ad58ab0cd1e68ac857ae24cf6b2364af339b6bfe6b96b9ba0c078fd4391b4a99",
       "change_summary": "Bind executable caller, tenant, scope, effect, and data-access authorization."
     },
     {
@@ -154,9 +154,9 @@
     {
       "role": "evaluation",
       "uri": "evaluation-report.json",
-      "version": "2.0.10",
+      "version": "2.0.11",
       "schema_version": "1.1.0",
-      "digest": "sha256:463768a8df53c0dc709d3f06fb77af7ac624570e2be323772cfdf80f67b5ae49",
+      "digest": "sha256:625c370fb2da1f69019ecd821ec9a21fac13f9b138360744dc9e4c081370c109",
       "change_summary": "Bind the isolated deterministic regression claim and raw runner evidence."
     },
     {

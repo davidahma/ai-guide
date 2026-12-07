@@ -11,13 +11,20 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputRoot = path.join(root, "site-dist");
 
 test("supporting study paths and standalone downloads stay useful outside GitHub", async () => {
-  const sources = ["templates/value-case.md", "playbooks/01-discovery-and-value.md", "examples/invoice-exception/engagement/field-evidence.md", "examples/invoice-exception/document-review/practice.md", "examples/invoice-exception/retrieval-evaluation/README.md", "examples/invoice-exception/durable-recovery/README.md"];
+  const sources = ["templates/value-case.md", "playbooks/01-discovery-and-value.md", "library/11-value-engineering-and-frugal-architecture.md", "examples/invoice-exception/engagement/field-evidence.md", "examples/invoice-exception/document-review/practice.md", "examples/invoice-exception/retrieval-evaluation/README.md", "examples/invoice-exception/durable-recovery/README.md"];
   for (const source of sources) {
     const page = pages.find((item) => item.source === source); assert.ok(page, source);
     const html = await readFile(routeFile(page.route), "utf8"); assert.match(html, /Download Markdown/);
     const download = await readFile(path.join(outputRoot, "downloads", source), "utf8");
-    assert.doesNotMatch(download.replace(/```[\s\S]*?```/g, ""), /\]\(\.\.?\//, "standalone Markdown must not depend on sibling files");
+    const code = /```[\s\S]*?```/g;
+    const canonical = await readFile(path.join(root, source), "utf8");
+    assert.deepEqual(download.match(code), canonical.match(code), `${source} must preserve code examples`);
+    assert.doesNotMatch(download.replace(code, ""), /\]\(\.\.?\/|^ {0,3}\[[^\]\n]+\]:\s*<?\.\.?\//m, "standalone Markdown must not depend on sibling files");
   }
+  const frugal = await readFile(path.join(outputRoot, "downloads/library/11-value-engineering-and-frugal-architecture.md"), "utf8");
+  const ledger = `${site.repository}/blob/main/research/2026-02-07--2026-08-07-production-agent-source-ledger.md`;
+  assert.ok(frugal.includes(`[R26-63]: ${ledger}#r26-63\n`));
+  assert.ok(frugal.includes(`[R26-64]: ${ledger}#r26-64\n`));
   const lab = await readFile(path.join(outputRoot, "labs/invoice-review/index.html"), "utf8");
   assert.match(lab, /\.\.\/\.\.\/worked-engagement\/invoice-exception\//);
   await access(path.join(outputRoot, "labs/invoice-review/review.mjs"));
