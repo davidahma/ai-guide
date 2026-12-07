@@ -39,6 +39,14 @@ test("denies caller without action scope", () => {
   assert.deepEqual(decision, { allow: false, reason_code: "CALLER_SCOPE_DENIED" });
 });
 
+test("denies a string supplied in place of a scope array", () => {
+  const decision = decideInvoiceAction({
+    ...request,
+    caller: { ...request.caller, scopes: "invoice-resolution:stage" },
+  });
+  assert.deepEqual(decision, { allow: false, reason_code: "CALLER_SCOPE_DENIED" });
+});
+
 test("denies a missing caller identity", () => {
   const decision = decideInvoiceAction({
     ...request,
@@ -81,6 +89,15 @@ test("commit requires approval bound to a proposal digest", () => {
       expires_at: "2026-08-07T15:00:00.000Z",
     },
   }).allow, true);
+});
+
+test("commit requires an explicit boolean approval", () => {
+  const decision = decideInvoiceAction({
+    ...request,
+    action: "commit_resolution",
+    approval: { approved: "false" },
+  });
+  assert.deepEqual(decision, { allow: false, reason_code: "APPROVAL_REQUIRED" });
 });
 
 test("commit denies approval bound to a different proposal", () => {

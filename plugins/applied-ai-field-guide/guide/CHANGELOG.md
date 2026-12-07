@@ -4,6 +4,15 @@ Notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-07
+
+- Add an offline invoice exercise that compares verified drafts, reviewer workload, and full cost under three routes across the same eight synthetic cases. Include a reviewer-miss scenario that shows why a cheaper route can still fail its safety gate.
+- Extend the FDE practice packet with a trace-to-regression assignment and a one-page decision for the AP owner.
+- Show how a lower unit cost can reopen a deferred Northfield investment while preserving verification, reviewer capacity, and approval boundaries.
+- Validate saved plugin artifacts from their verified bytes, keep untracked files out of the generated package, and point the plugin and standalone downloads to their maintained public sources.
+- Require exact invoice scopes and approval state, source-bound shipment citations, and safe retrieval abstentions. Replay the five controlled invoice cases against the updated policy.
+- Net file-count change for the consolidation layers is zero.
+
 ## [2.6.0] - 2026-12-04
 
 - Add an enterprise opportunity register and a worked funding decision to the executive guide. Compare three distributor workflows and route the selected review-only trial through workflow qualification.
@@ -416,7 +425,8 @@ Notable changes to this project are recorded here.
 - Add a transactional invoice-exception reference with executable policy, runtime, contract, and adversarial replay tests.
 - Add a dated evidence ledger with explicit source-quality and claim boundaries.
 
-[Unreleased]: https://github.com/davidahma/ai-guide/compare/v2.6.0...HEAD
+[Unreleased]: https://github.com/davidahma/ai-guide/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/davidahma/ai-guide/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/davidahma/ai-guide/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/davidahma/ai-guide/releases/tag/v2.5.0
 [2.4.7]: https://github.com/davidahmann/applied-ai-field-guide/compare/v2.4.6...v2.4.7

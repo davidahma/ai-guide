@@ -34,14 +34,16 @@ function deterministicExplanation(context, assessment, route) {
   };
 }
 
-function validModelExplanation(candidate) {
+function validModelExplanation(candidate, admittedReferences) {
   return candidate
     && typeof candidate.summary === "string"
     && candidate.summary.length > 0
     && candidate.summary.length <= 500
     && Array.isArray(candidate.evidence_refs)
     && candidate.evidence_refs.length > 0
-    && candidate.evidence_refs.every((reference) => typeof reference === "string" && reference.length > 0);
+    && candidate.evidence_refs.length <= admittedReferences.length
+    && new Set(candidate.evidence_refs).size === candidate.evidence_refs.length
+    && candidate.evidence_refs.every((reference) => admittedReferences.includes(reference));
 }
 
 function withinBudget(cost) {
@@ -133,15 +135,16 @@ export async function runShipmentRiskTriage(input, deps) {
     return terminal("denied", "caller_not_authorized_to_stage_review", trace, { context, assessment, route: selectedRoute });
   }
 
+  const fallback = deterministicExplanation(context, assessment, selectedRoute);
   let explanation;
   try {
     trace.push({ state: "rendering_explanation" });
     const candidate = await deps.renderReviewExplanation({ context, assessment, route: selectedRoute });
-    explanation = validModelExplanation(candidate)
+    explanation = validModelExplanation(candidate, fallback.evidence_refs)
       ? { source: "foundation_model", summary: candidate.summary, evidence_refs: candidate.evidence_refs }
-      : deterministicExplanation(context, assessment, selectedRoute);
+      : fallback;
   } catch {
-    explanation = deterministicExplanation(context, assessment, selectedRoute);
+    explanation = fallback;
   }
 
   if (!withinBudget(deps.cost())) {

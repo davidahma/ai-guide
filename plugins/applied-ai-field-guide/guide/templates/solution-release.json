@@ -4,7 +4,7 @@
   "release_id": "bounded_workflow_release",
   "version": "0.1.0",
   "release_status": "draft",
-  "release_digest": "sha256:d6c74df0285953f10cad7adb1f1572afa76f2ea9f9285a9aecffd77c2dd4258e",
+  "release_digest": "sha256:9a3eaa2deb8226612cee9de22e3a89cafe153256a681ec60a954914e2b841aad",
   "owner": "technical-owner",
   "created_at": "2026-08-07T16:00:00Z",
   "workflow_charter_uri": "workflow-charter.json",
@@ -92,7 +92,7 @@
       "uri": "evaluation-report.json",
       "version": "0.1.0",
       "schema_version": "1.1.0",
-      "digest": "sha256:2432889d6101a49017bad1e72290f04d7132f2987ee40d0ea0bbb32bf0ce5e85",
+      "digest": "sha256:83ebcde19ef639e57104fa8586defa936d0581bf4e05315d2cb004b815760e50",
       "change_summary": "Bind the tested claim and evaluation environment."
     },
     {

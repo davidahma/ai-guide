@@ -2,9 +2,9 @@
   "$schema": "../../schemas/evaluation-report.schema.json",
   "schema_version": "1.1.0",
   "report_id": "invoice_exception_reference_report",
-  "version": "2.0.10",
+  "version": "2.0.11",
   "owner": "reference-evaluation-preparer",
-  "generated_at": "2026-12-04T18:05:20.435Z",
+  "generated_at": "2026-12-07T17:54:08.295Z",
   "claim": "The exact invoice-exception deterministic runtime passes all five committed regression cases under the recorded host-process environment.",
   "objective": "regression",
   "population": {
@@ -32,37 +32,37 @@
   "system": {
     "agent_system_uri": "agent-system.json",
     "system_version": "3.0.0",
-    "system_digest": "sha256:7b757bae5944ec8a85611388ed22d84d6aace73656fd183ffbbad6f474d2c6e2",
+    "system_digest": "sha256:7f4ef23c70b33781a812e8b9ef444ef93cc8d65fa30433ea1480a2714bbf6269",
     "component_manifest": [
       {
         "role": "model_route",
         "component_id": "invoice_model_route",
         "version": "3.0.0",
-        "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+        "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
       },
       {
         "role": "prompt_bundle",
         "component_id": "invoice_prompt_bundle",
         "version": "1.0.0",
-        "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+        "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
       },
       {
         "role": "tool_bundle",
         "component_id": "invoice_tool_bundle",
         "version": "3.0.0",
-        "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+        "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
       },
       {
         "role": "context_policy",
         "component_id": "invoice_context_policy",
         "version": "3.0.0",
-        "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+        "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
       },
       {
         "role": "guardrail_bundle",
         "component_id": "invoice_guardrail_policy",
         "version": "3.0.0",
-        "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+        "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
       }
     ],
     "environment": {
@@ -76,7 +76,7 @@
       "harness": {
         "component_id": "invoice_harness",
         "version": "3.0.0",
-        "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+        "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
       },
       "sandbox": {
         "component_id": "local-node-host-process",
@@ -103,15 +103,15 @@
         "uri": "authorization-policy.mjs",
         "version": null,
         "schema_version": null,
-        "digest": "sha256:2be7af642c7e4ed5fcd0e3a18c576ed4e4c6877525967b07286b65efa46c64b2"
+        "digest": "sha256:ad58ab0cd1e68ac857ae24cf6b2364af339b6bfe6b96b9ba0c078fd4391b4a99"
       },
       "dependencies": [
         {
           "component_id": "node-dependency-lock",
           "uri": "../../package-lock.json",
-          "version": "2.6.0",
+          "version": "2.7.0",
           "schema_version": null,
-          "digest": "sha256:a73d72c2fed79975aaa85369201d8719a8b259f57f48b3d625142e3652d31306"
+          "digest": "sha256:3c1bcc54ae084c7547439e554a66cb7a713b01c18d20e9f89bd5c73e8d4afff9"
         },
         {
           "component_id": "invoice-ontology",
@@ -125,7 +125,7 @@
           "uri": "behavior-bundle.json",
           "version": "3.0.0",
           "schema_version": "1.0.0",
-          "digest": "sha256:7053ba6801e20f49c0919b496771667d767599da86db45509293070507761543"
+          "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
         },
         {
           "component_id": "tool-read_invoice",
@@ -240,7 +240,7 @@
           "digest": "sha256:c980c1385dd6bf843332321d8659a34efbaf4e2e22ddcaa83b382dd8358018a2"
         }
       ],
-      "environment_digest": "sha256:c8f09091393e0a47de5998a93904d9ac205bdb204941dae134465a3fdabdbed1",
+      "environment_digest": "sha256:df1b6e7a99fabf35944d3ddf90a192e710d8c51df86033852d7f3400814ec0d6",
       "network_mode": "unenforced"
     }
   },
@@ -276,7 +276,7 @@
       "uri": "evaluation-output.json",
       "version": null,
       "schema_version": "1.0.0",
-      "digest": "sha256:a0673edb2d4a9056f95c6017c6761e1ff80ffd701ad8bf36c9ddb91e3cfff750"
+      "digest": "sha256:00dfbf3ad9cab7390a09f8726126348c7cc6e9933267ab725b51b79bf140dba2"
     },
     "minimum_confidence": 1
   },
@@ -292,7 +292,7 @@
     "turns": 0,
     "tool_calls": 30,
     "total_tokens": 0,
-    "wall_time_ms": 51,
+    "wall_time_ms": 50,
     "cost_usd": 0,
     "peak_parallel_workers": 1
   },
@@ -394,7 +394,7 @@
     "rationale": "The bound executable runner and independent deterministic grader returned passing evidence for every exact committed regression case under the declared host-process limitations.",
     "decided_by": "deterministic-reference-grader",
     "authority_role": "repository-regression-evaluator",
-    "decided_at": "2026-12-04T18:05:20.435Z",
+    "decided_at": "2026-12-07T17:54:08.295Z",
     "independent_from_candidate": true
   },
   "control_ids": [

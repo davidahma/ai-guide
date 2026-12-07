@@ -604,7 +604,7 @@ async function artifactReadRevision(config, input) {
   const artifact = input.revision ? candidates.find(({ revision }) => revision === input.revision) : candidates.at(-1);
   if (!artifact) throw new GuideError("ARTIFACT_NOT_FOUND", `artifact ${artifactId} revision was not found`);
   const loaded = await readWorkspaceFile(config, input.engagement_id, artifact.relative_path, config.maxWriteBytes + 1);
-  if (digest(loaded.body) !== artifact.file_digest) throw new GuideError("ARTIFACT_INTEGRITY_FAILURE", "saved artifact file no longer matches its immutable receipt");
+  if (loaded.fileDigest !== artifact.file_digest) throw new GuideError("ARTIFACT_INTEGRITY_FAILURE", "saved artifact file no longer matches its immutable receipt");
   const maxChars = input.max_chars || 12_000;
   return {
     artifact,
@@ -726,7 +726,8 @@ async function artifactValidate(config, input) {
   const artifact = input.revision ? candidates.find(({ revision }) => revision === input.revision) : candidates.at(-1);
   if (!artifact) throw new GuideError("ARTIFACT_NOT_FOUND", `artifact ${artifactId} revision was not found`);
   const loaded = await readWorkspaceFile(config, input.engagement_id, artifact.relative_path, config.maxWriteBytes + 1);
-  const checks = [{ check: "file_digest", passed: digest(loaded.body) === artifact.file_digest, detail: "saved file matches its immutable revision receipt" }];
+  if (loaded.fileDigest !== artifact.file_digest) throw new GuideError("ARTIFACT_INTEGRITY_FAILURE", "saved artifact file no longer matches its immutable receipt");
+  const checks = [{ check: "file_digest", passed: true, detail: "saved file matches its immutable revision receipt" }];
   if (artifact.format === "json") {
     try { JSON.parse(loaded.body); checks.push({ check: "json_parse", passed: true, detail: "valid JSON" }); }
     catch (error) { checks.push({ check: "json_parse", passed: false, detail: error.message }); }
@@ -744,15 +745,16 @@ async function artifactValidate(config, input) {
     if (artifact.artifact_type !== canonicalType) throw new GuideError("ARTIFACT_TYPE_MISMATCH", `saved artifact_type ${artifact.artifact_type} cannot be validated as ${canonicalType}`);
     const runtime = await verifyValidatorRuntime(config, canonicalType);
     const validator = path.join(config.validatorRoot, "scripts", "validate-artifact.mjs");
-    const execution = spawnSync(process.execPath, [validator, "validate", loaded.target, "--profile", input.profile || "complete", "--type", canonicalType, "--json"], {
+    const execution = spawnSync(process.execPath, [validator, "validate", "-", "--profile", input.profile || "complete", "--type", canonicalType, "--json"], {
       cwd: config.validatorRoot,
       encoding: "utf8",
+      input: loaded.body,
       timeout: 10_000,
       maxBuffer: 256 * 1024,
       shell: false,
       env: { PATH: process.env.PATH || "", NODE_NO_WARNINGS: "1" },
     });
-    canonical = { passed: execution.status === 0, status: execution.status, stdout: execution.stdout.trim().slice(0, 32_000), stderr: execution.stderr.trim().slice(0, 8_000), timed_out: execution.error?.code === "ETIMEDOUT", runtime_digest: runtime.digest };
+    canonical = { passed: execution.status === 0, status: execution.status, stdout: (execution.stdout ?? "").trim().slice(0, 32_000), stderr: (execution.stderr ?? "").trim().slice(0, 8_000), timed_out: execution.error?.code === "ETIMEDOUT", runtime_digest: runtime.digest };
     checks.push({ check: "canonical_contract", passed: canonical.passed, detail: `${canonicalType} ${input.profile || "complete"} validation` });
   }
   return { artifact: { artifact_id: artifactId, revision: artifact.revision, artifact_type: artifact.artifact_type, content_digest: artifact.content_digest }, passed: checks.every(({ passed }) => passed), validation_scope: canonical ? (input.profile === "starter" ? "starter_structure" : "single_artifact_contract") : "file_integrity_only", canonical_contract_checked: canonical !== null, checks, canonical, limitations: "A file-integrity pass is not contract validation. Canonical checks cover one artifact, not referenced evidence, external authority, or production approval." };

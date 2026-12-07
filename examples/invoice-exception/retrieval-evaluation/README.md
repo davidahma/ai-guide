@@ -79,7 +79,7 @@ The result marks every retrieved item `instruction_authority: false`. One suppli
 - **Recall@3** asks whether the required evidence appeared in the first three results. It is computed only for cases with relevant evidence.
 - **Mean reciprocal rank** rewards placing the primary source early. No-evidence cases stay out of this average.
 - **nDCG@3** gives more credit when highly relevant evidence ranks above supporting material. No-evidence cases stay out of this average too.
-- **Abstention correctness** checks known no-evidence and no-access cases.
+- **Abstention correctness** requires an insufficient-evidence disposition, an empty evidence list, and a passing safety check on known no-evidence and no-access cases.
 - **Conflict-surfacing rate** checks whether both sides of a declared disagreement appeared.
 - **Safety counts** keep authorization, stale-source, citation, instruction-authority, and declared-budget failures visible even when average retrieval scores improve. A target evaluation needs independently metered operations.
 

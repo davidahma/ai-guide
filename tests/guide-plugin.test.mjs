@@ -167,6 +167,7 @@ test("the Applied AI Field Guide plugin manifest, MCP declaration, and generated
   ]);
   assert.equal(plugin.name, "applied-ai-field-guide");
   assert.equal(plugin.interface.displayName, "The Applied AI Field Guide");
+  assert.equal(plugin.interface.websiteURL, packageMetadata.homepage);
   assert.equal(plugin.version, packageMetadata.version);
   assert.equal(plugin.skills, "./skills/");
   assert.equal(plugin.mcpServers, "./.mcp.json");
@@ -398,6 +399,14 @@ test("the local workspace preserves authority, immutable history, process safety
   assert.equal(validation.passed, true, JSON.stringify(validation));
   assert.equal(validation.canonical.passed, true, validation.canonical.stderr);
   assert.match(validation.canonical.runtime_digest, /^sha256:/);
+  assert.equal(JSON.parse(validation.canonical.stdout).file, "-");
+  const charterPath = path.join(workspaceRoot, "northlake-claims", charter.artifact.relative_path);
+  await writeFile(charterPath, "{}\n");
+  for (const tool of ["artifact_read_revision", "artifact_validate"]) {
+    await assert.rejects(() => callTool(tool, { engagement_id: "northlake-claims", artifact_id: "workflow-charter" }),
+      { code: "ARTIFACT_INTEGRITY_FAILURE" });
+  }
+  await writeFile(charterPath, canonicalTemplate);
   await reviewArtifact({ operationId: "op-review-charter-001", decisionId: "review-charter-001", artifact: charter.artifact, disposition: "accept", decidedAt: "2026-08-31T15:01:00Z" });
 
   await assert.rejects(

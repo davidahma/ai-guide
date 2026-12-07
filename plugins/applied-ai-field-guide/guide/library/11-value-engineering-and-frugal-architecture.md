@@ -69,6 +69,8 @@ This sequence separates adoption, engagement, orchestration, payload, and price 
 
 When claiming a saving, compare the same representative workload against the current route. Hold the model and enforced resource budget constant when isolating a context, batching, caching, or tool-loading change; separately test a model change on accepted-outcome quality, reliability, latency, and full cost. Re-run the Pareto comparison after material model, prompt, context, tool, topology, workload, or verifier changes. [R26-77](../research/2026-08-28--uber-production-ai-operating-lessons.md#r26-77)
 
+The [invoice cost exercise](../examples/invoice-exception/document-review/README.md#compare-the-cost-of-accepted-drafts) applies this comparison to three routes. It shows how a missed error can make a route look cheaper by removing rework and handoff costs while the independent acceptance check still fails. [R26-100](../research/2026-11-25--agent-evaluation-and-operating-evidence.md#r26-100)
+
 ### Frugal system choices
 
 Apply these in order when they preserve the accepted outcome and risk ceiling:

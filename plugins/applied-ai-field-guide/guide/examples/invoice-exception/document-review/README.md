@@ -75,6 +75,26 @@ Try manual entry and proposals in counterbalanced order with different but compa
 
 Calculate cost per accepted draft using current model prices, observed reviewer time, rework, exception handling, integration and ongoing support. The complete engagement's existing value case is a forecast, not the result of this exercise. If human review costs erase the benefit, keep manual entry or the rules baseline. Do not count escalation as a completed invoice.
 
+## Compare the cost of accepted drafts
+
+Run the offline exercise on the same eight fictional documents as the lab. It compares fixed-label rules with a manual queue, scripted model proposals with source review, and a rules-first route that uses scripted proposals for invoices written in prose. Every draft goes through review. Conflicting totals, unreadable evidence, and missing currency stay in the manual queue for the rules-first route.
+
+```sh
+node examples/invoice-exception/document-review/run-cost-exercise.mjs
+```
+
+The runner applies the existing source grader to each proposal. Model proposals, reviewer behavior, prices, and times are scripted. Each case ends in a verified draft, a manual queue handoff, or an unverified draft that slipped past the simulated review. The exercise charges all eligible cases for allocated service cost, model calls, source review, rejected-draft rework and handoff as applicable. There are zero retries in this run. Work after the handoff is outside this boundary. Cost per verified draft divides total cost across all eight cases by the number of independently verified drafts. A correct referral is a valid decision and earns no draft credit.
+
+| Route | Verified drafts | Correct / unnecessary referrals | Staff time | Longest case | Total cost | Cost per verified draft |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rules and manual queue | 2 | 4 / 2 | 294 sec | 43 sec | $3.42 | $1.71 |
+| Scripted model with review | 3 | 4 / 1 | 445 sec | 111 sec | $5.65 | $1.88 |
+| Rules first, scripted model where useful | 4 | 4 / 0 | 308 sec | 47 sec | $3.74 | $0.94 |
+
+In this scenario the reviewer catches both wrong drafts. The rules-first route spends more than rules alone and verifies twice as many drafts. The model-only proposal route exceeds the 340-second staff budget. The second scenario assumes a reviewer misses the $120.00 error. That route appears cheaper per verified draft than rules alone because rework and handoff vanish from the accounting. The independent grader still excludes the incorrect draft, and the zero-tolerance gate for unverified drafts fails.
+
+For the [FDE assignment](practice.md#optional-round-turn-one-failure-into-a-regression), explain what would justify testing the routed policy next. Preserve the baseline and the manual queue. A real comparison needs a representative mix, adjudicated labels, actual reviewer performance and queue costs, and the deployed route and retry policy. See the [evidence note](../../../research/2026-11-25--agent-evaluation-and-operating-evidence.md#r26-100).
+
 ## Threats, checks and open proof
 
 | Failure | Prevention and detection | Recovery / executable check |

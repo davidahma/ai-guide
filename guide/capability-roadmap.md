@@ -125,6 +125,8 @@ Use the [shipment-risk walkthrough](../examples/shipment-risk-triage/README.md) 
 
 **Finish with:** an [intelligence-selection record](../templates/intelligence-selection-record.md), architecture decision, domain model, and a tested slice whose complexity is justified by the workflow.
 
+For an FDE proof exercise, [turn an invoice failure into a regression](../examples/invoice-exception/document-review/practice.md#optional-round-turn-one-failure-into-a-regression) and explain to the AP owner what the comparison supports.
+
 ### Mission 4: secure and verify a consequential action
 
 Use the [invoice-exception reference](../examples/invoice-exception/README.md) to inspect a controlled write.

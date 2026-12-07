@@ -403,10 +403,26 @@ export async function readWorkspaceFile(config, engagementId, relativePath, maxB
   const { paths } = await loadEngagement(config, engagementId);
   const target = path.resolve(paths.directory, relativePath);
   await rejectSymlinkPath(paths.directory, target);
-  const metadata = await stat(target);
-  if (!metadata.isFile()) throw new GuideError("NOT_A_FILE", "workspace target is not a regular file");
-  if (metadata.size > maxBytes) throw new GuideError("READ_LIMIT", `file exceeds ${maxBytes} bytes`);
-  return { target, body: await readFile(target, "utf8"), metadata };
+  const handle = await open(target, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW | fsConstants.O_NONBLOCK);
+  try {
+    const metadata = await handle.stat();
+    if (!metadata.isFile() || metadata.nlink !== 1) {
+      throw new GuideError("NOT_A_FILE", "workspace target must be a singly linked regular file");
+    }
+    if (metadata.size > maxBytes) throw new GuideError("READ_LIMIT", `file exceeds ${maxBytes} bytes`);
+    const buffer = Buffer.alloc(maxBytes + 1);
+    let length = 0;
+    while (length < buffer.length) {
+      const { bytesRead } = await handle.read(buffer, length, buffer.length - length, length);
+      if (bytesRead === 0) break;
+      length += bytesRead;
+    }
+    if (length > maxBytes) throw new GuideError("READ_LIMIT", `file exceeds ${maxBytes} bytes`);
+    const bytes = buffer.subarray(0, length);
+    return { body: bytes.toString("utf8"), fileDigest: digest(bytes) };
+  } finally {
+    await handle.close();
+  }
 }
 
 async function atomicWriteJson(target, value) {

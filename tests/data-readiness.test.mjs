@@ -36,7 +36,8 @@ test("evidence-loss guidance connects preparation, paired cases, and downstream 
   assert.match(assessment, /## Decision-critical evidence through preparation/);
   assert.match(assessment, /do not widen permissions/);
   assert.match(walkthrough, /## Follow the decision branches/);
-  assert.match(walkthrough, /well-shaped omissions are not detected/);
+  assert.match(walkthrough, /unknown evidence references use a deterministic summary/);
+  assert.match(walkthrough, /A supported reference still leaves the prose open to omissions/);
   assert.match(walkthrough, /Outside the executable fixture/);
 });
 

@@ -7,11 +7,12 @@ export function decideInvoiceAction(request) {
   const deny = (reason_code) => ({ allow: false, reason_code });
 
   if (request.agent !== "invoice-exception-workload") return deny("AGENT_PRINCIPAL_DENIED");
-  if (!requirements[request.action]) return deny("ACTION_NOT_ALLOWED");
+  if (typeof request.action !== "string" || !Object.hasOwn(requirements, request.action)) return deny("ACTION_NOT_ALLOWED");
   if (typeof request.caller?.id !== "string" || request.caller.id.length === 0) return deny("CALLER_ID_DENIED");
   if (!request.caller || request.caller.tenant_id !== request.tenant_id) return deny("CALLER_TENANT_DENIED");
   if (!request.resource || request.resource.tenant_id !== request.tenant_id) return deny("RESOURCE_TENANT_DENIED");
-  if (!requirements[request.action].every((scope) => request.caller.scopes?.includes(scope))) {
+  const scopes = request.caller.scopes;
+  if (!Array.isArray(scopes) || !requirements[request.action].every((scope) => scopes.includes(scope))) {
     return deny("CALLER_SCOPE_DENIED");
   }
   if (!request.policy_revision) return deny("POLICY_REVISION_MISSING");
@@ -19,7 +20,7 @@ export function decideInvoiceAction(request) {
   if (request.policy_revision !== request.current_policy_revision) return deny("POLICY_REVISION_STALE");
 
   if (request.action === "commit_resolution") {
-    if (!request.approval?.approved) return deny("APPROVAL_REQUIRED");
+    if (request.approval?.approved !== true) return deny("APPROVAL_REQUIRED");
     if (!request.approval.approval_id) return deny("APPROVAL_ID_MISSING");
     if (request.approval.approver_role !== "accounts-payable-approver") return deny("APPROVER_ROLE_DENIED");
     if (typeof request.approval.approver_principal !== "string" || request.approval.approver_principal.length === 0) {
