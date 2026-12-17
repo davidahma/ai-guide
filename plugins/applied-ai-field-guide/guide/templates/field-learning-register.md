@@ -2,6 +2,30 @@
 
 Use one record per candidate learning. Store source evidence in its governed system; link only the minimum sanitized evidence needed for triage and validation.
 
+## Personal experience record
+
+Use this short entry for one attempt at a [practice level](../guide/capability-roadmap.md#five-levels-of-evidence). Write the first two rows before seeing the result. Keep the record where the work is authorized. A personal copy must exclude customer material and identifying details.
+
+| Entry | Evidence |
+| --- | --- |
+| Date, task, level and setting | Public rehearsal / unseen exercise / supervised fieldwork / independently operated work. State your role and permitted scope. |
+| Prediction | Expected disposition, decisive source, likely failure, effort and what would change your mind |
+| Observed result | Actual decision, error or surprise, effort, operator objection and response |
+| Outcome | Independent verifier, date, permitted evidence reference, accepted result or still unknown |
+| Transfer and next attempt | Who repeated it, what help they needed, correction to test and follow-up result |
+
+An exercise, paid engagement, accepted deployment and measured business benefit are separate claims. Record only the ones you can support. Promote a lesson into the shared index below only after confidentiality and reuse review.
+
+## Field failure catalog
+
+Keep one sanitized entry per failure. Link its learning ID to the detailed record below. Separate the first observed symptom from a supported cause. If the cause remains unknown, name the next discriminating test. Reopen a closed entry if the failure returns.
+
+| ID and setting | Symptom and affected work | Evidence and cause | Containment and correction | Owner, retest and follow-up |
+| --- | --- | --- | --- | --- |
+| F1, fictional supplier | Empty Friday report, deadline at risk | Supervisor sees cases for the same filters, account review confirms missing role | Preserve the manual queue, restore approved access, reconcile totals | Shipping lead checks both accounts before next cutoff. Open until verified. |
+| F2, fictional finance close | Recovery total fell after sign-off | A later debit reversed part of a credit | Append adjustment, retain both snapshots and correct the benefit report | Controller reruns the [two closes](../examples/canadian-distributor/README.md) and checks the next statement |
+| — | — | — | — | — |
+
 ## Register identity
 
 | Field | Value |

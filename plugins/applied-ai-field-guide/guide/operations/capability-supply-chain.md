@@ -33,6 +33,32 @@ source commit
 
 The registry MUST fail closed when signature, publisher, policy, or provenance validation is unavailable. It MUST verify the attestation signature and subject digest against an independently managed root of trust and expected source/build policy; a manifest's self-declared `verified` fields are not evidence. Cached decisions MUST be short-lived and bound to the exact artifact digest.
 
+## Decide what the evidence permits
+
+Start with what actually runs. For each component, identify who supplies and operates it, which revision is observable, who can change it, which releases depend on it and who can disable it. Treat each unresolved dependency explicitly. A signed inventory establishes the origin and integrity of that inventory. Check its coverage against the deployed system. `TOL-006`, `SEC-007`, `OPS-007`. [R26-101](../research/2026-12-16--managed-agent-security-and-recovery.md#r26-101)
+
+| Component | Evidence to inspect | Change to rehearse |
+| --- | --- | --- |
+| Code, build image and dependencies | Reviewed source, locked direct and transitive dependencies, build inputs, builder identity, verified output digest and SBOM, support status and security advisories | Replace an unsupported dependency. Identify every affected release, rebuild, repeat relevant tests and verify rollback to an eligible build. |
+| Model or hosted route | Model revision or weights digest where available, serving code, applicable data provenance and license, routing and fallback settings, evaluation and retention evidence | A provider changes the route behind a stable name. Hold the affected claim and recheck quality, disclosure and fallback behavior. |
+| Tool, skill or MCP service | Admitted publisher and origin, executable and instruction digests, descriptions, schemas, permissions, accounts, destinations and expiry | A schema or instruction changes without a version change. Stop affected invocations, including cached copies, until separately reviewed. |
+
+Keep the change author separate from release approval. Check whether the proposed change can also alter its own tests, approval policy or build evidence. If so, move verification to an independently controlled environment. Use the [controlled-improvement blueprint](../blueprints/controlled-improvement-agent.md#authority-separation) for the separation of duties.
+
+### Purchased and embedded agents
+
+For an embedded product, inventory the tenant, feature flag, region, identity, data sources, connector grants, model routes, sub-processors, retention settings, audit export, change notice and emergency contact. Give each entry a source and date. Separate customer observations, contractual commitments, vendor reports and unknowns. Record who supplies missing evidence, when it is due and which decision depends on it.
+
+Use an authorized test tenant with synthetic records. Compare an allowed and denied request before and after a change, then check the destination system and administrative logs independently. A shared account can leave the originating agent unknown. If a required build, attribution, retention or disablement claim cannot be verified, hold that use and keep the existing workflow available. Customer-visible behavior alone cannot satisfy exact build admission. An assessment of a purchased service does not authorize connecting it to the runtime.
+
+Assign an owner to monitor provider notices, audit changes and paired checks. If observed behavior changes ahead of a notice, quarantine the affected path, identify impacted versions and repeat the dependent checks before re-enabling. Record a safe exit if the supplier cannot restore the previous behavior. Try the [support assistant assessment](../examples/managed-agent/README.md).
+
+### HTTP MCP review
+
+Bind discovery to the service origin, caller, tenant, granted scope and freshness. Two users can see different tools. Check the issuer and intended audience at the protected service and use a separately authorized grant for a downstream service. When a scope challenge exceeds the task ceiling, stop and route the proposed expansion to its owner. Never forward the incoming token to a different service.
+
+On discovery changes, compare the full effective tool definition with the admitted copy. Inspect `x-mcp-header` annotations on Streamable HTTP tools because intermediaries can see mirrored fields. Test a same-name tool from another origin, a caller change, a newly mirrored confidential field and a permission increase. Reject unexpected exposure before dispatch. Keep unrelated admitted tools available. [Protocol evidence and scope](../research/2026-12-16--managed-agent-security-and-recovery.md#r26-101)
+
 ## Runtime enforcement
 
 - The gateway resolves `capability_id + version` to an immutable artifact digest.

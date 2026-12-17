@@ -36,6 +36,18 @@ test("stale evidence escalates before model scoring or a staged effect", async (
   assert.equal(state.reviewCases.length, 0);
 });
 
+test("an absent evidence revision cannot match another absent revision", async () => {
+  const { state, deps } = createShipmentRiskWorld({
+    context: { revision: undefined }, assessment: { evidence_revision: undefined },
+  });
+  const result = await runShipmentRiskTriage(input(), deps);
+  assert.equal(result.state, "escalated");
+  assert.equal(result.stop_reason, "CONTEXT_INVALID");
+  assert.equal(state.calls.some((call) => call.operation === "predict_delay_risk"), false);
+  await assert.rejects(deps.createReviewCase({ ...input() }), { code: "STALE_EVIDENCE" });
+  assert.equal(state.reviewCases.length, 0);
+});
+
 test("invalid model output escalates before it can affect routing", async () => {
   const { state, deps } = createShipmentRiskWorld({ assessment: { score: 1.1 } });
   const result = await runShipmentRiskTriage(input(), deps);
@@ -102,6 +114,16 @@ test("mismatched tenant is denied before shipment context disclosure", async () 
   assert.equal(state.reviewCases.length, 0);
 });
 
+test("the shipment tool boundary enforces its own read scope and object identity", async () => {
+  const { state, deps } = createShipmentRiskWorld();
+  await assert.rejects(deps.loadShipmentContext(input({ caller: caller({ scopes: [] }) })), { code: "POLICY_DENIED" });
+  await assert.rejects(deps.loadShipmentContext(input({ caller: caller({ scopes: "shipment:read" }) })), { code: "POLICY_DENIED" });
+  await assert.rejects(deps.loadShipmentContext(input({ shipment_id: "missing-shipment" })), { code: "NOT_FOUND" });
+  await assert.rejects(deps.createReviewCase(input({ tenant_id: "another-tenant" })), { code: "POLICY_DENIED" });
+  await assert.rejects(deps.createReviewCase(input({ shipment_id: "missing-shipment" })), { code: "POLICY_DENIED" });
+  assert.equal(state.reviewCases.length, 0);
+});
+
 test("cost ceiling stops before explanation or a staged review case", async () => {
   const { state, deps } = createShipmentRiskWorld({ costUsd: 0.21 });
   const result = await runShipmentRiskTriage(input(), deps);
@@ -133,6 +155,16 @@ test("same business operation reuses the staged review case", async () => {
   const second = await runShipmentRiskTriage(input(), deps);
   assert.equal(first.review_case.review_case_id, second.review_case.review_case_id);
   assert.equal(first.review_case.proposal_digest, second.review_case.proposal_digest);
+  assert.equal(state.reviewCases.length, 1);
+});
+
+test("a distinct operation cannot open another active case for the same shipment and policy", async () => {
+  const { state, deps } = createShipmentRiskWorld();
+  const first = await runShipmentRiskTriage(input(), deps);
+  const second = await runShipmentRiskTriage(input({ business_operation_id: "another-review" }), deps);
+  assert.equal(first.state, "review_ready");
+  assert.equal(second.state, "escalated");
+  assert.equal(second.stop_reason, "IDEMPOTENCY_CONFLICT");
   assert.equal(state.reviewCases.length, 1);
 });
 

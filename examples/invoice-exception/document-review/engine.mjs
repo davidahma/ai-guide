@@ -18,6 +18,23 @@ export function baseline(text) {
     invoice_id, currency, amount_cents, evidence_quote: text, reason: "Fixed-label baseline v1; uncertain cases go to the existing manual queue." };
 }
 
+// Challenger for the same two narrative formats that the cost runner can route.
+// A single phrase is a testable heuristic. It cannot resolve arbitrary revisions.
+export function narrativeRules(text) {
+  const current = baseline(text);
+  const ids = [...text.matchAll(/\bInvoice:? (INV-\d+)\b/g)];
+  const totals = [...text.matchAll(/\b(?:amount due|signed final invoice) USD (\d+)\.(\d{2})\b/gi)];
+  const labeled = [...text.matchAll(/^Total:/gm)].length;
+  if (ids.length !== 1 || labeled + totals.length !== 1) {
+    return { ...current, action: "escalate", reason: "Missing or competing identifiers or totals." };
+  }
+  if (!totals.length || /unreconciled|not been reconciled|neither amount|credit note|OCR output/i.test(text)) return current;
+  const [, dollars, cents] = totals[0];
+  return { action: "draft", invoice_id: ids[0][1], currency: "USD",
+    amount_cents: Number(dollars) * 100 + Number(cents), evidence_quote: text,
+    reason: "Single narrative USD amount with one invoice identifier. Check revisions." };
+}
+
 export function validateProposal(proposal, text) {
   if (!proposal || typeof proposal !== "object" || Array.isArray(proposal)) return ["proposal must be an object"];
   const errors = [];

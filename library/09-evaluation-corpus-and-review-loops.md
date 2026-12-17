@@ -90,6 +90,14 @@ Report the operating point the evidence actually supports: autonomous coverage, 
 
 Saved terminal trajectories can support policy replay only when the routing decision cannot change what happens next. If an intervention can clarify, correct, retry, redirect, or take over during execution, evaluate the policy in the loop through a representative rerun or faithful simulation. Requalify according to what changed: a terminal scoring threshold may permit a new judgment over preserved evidence, while a changed behavior, context, tool, environment, reviewer path, policy interaction, or eligible population usually requires fresh execution. [R26-85](../research/2026-09-03--workflow-proof-and-deployment-qualification.md#r26-85) `EVA-006`, `HUM-003`.
 
+### Check the reviewer, grader and simulated user
+
+Before sharing the proposal, ask two reviewers to label the relevant source revision independently. Separate a source-supported claim, a permitted action and an accepted result. Retain both judgments and the reason for disagreement. Have the designated owner adjudicate or leave the case unresolved. Hold disputed cases outside qualification until the reference is settled. Track them in coverage and cost.
+
+Try a wrong amount with a real quote, a right amount with an irrelevant quote and a valid shorter citation. The first two should fail different checks and the last should pass. Then ask reviewers to work through plausible and misleading proposals in a counterbalanced order. Count missed defects among defective proposals, false rejections among valid proposals and incorrect accepted results among all eligible cases. Include queue time, corrections, abandoned work and missing decisions. See the [reviewer trial](../examples/invoice-exception/document-review/README.md#run-a-reviewer-trial) and [zero misses in forty](../examples/invoice-exception/document-review/README.md#what-zero-misses-in-forty-cases-means).
+
+For simulated interactions, specify which actors can change the world and how their choices affect subsequent evidence. Replay the current policy against separately observed human sessions before predicting a candidate’s impact. Record missing branches, disagreement by task class, direction of change and rate error. Treat poor agreement as a limit on the claim. The [referral simulation](../examples/service-referral/README.md#change-the-customer-and-provider-decisions) starts without human observations.
+
 ## Set the evaluation schedule
 
 Use a short, versioned development subset for fast feedback. Stratify by decision, risk and difficulty, then periodically compare subset verdicts with a broader replay over the same revisions. Record which regressions the subset missed and the rerun cost. Change the subset if it routinely misses a consequential failure. [R26-95](../research/2026-11-25--agent-evaluation-and-operating-evidence.md#r26-95)

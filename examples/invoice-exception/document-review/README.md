@@ -77,7 +77,7 @@ Calculate cost per accepted draft using current model prices, observed reviewer 
 
 ## Compare the cost of accepted drafts
 
-Run the offline exercise on the same eight fictional documents as the lab. It compares fixed-label rules with a manual queue, scripted model proposals with source review, and a rules-first route that uses scripted proposals for invoices written in prose. Every draft goes through review. Conflicting totals, unreadable evidence, and missing currency stay in the manual queue for the rules-first route.
+Run the offline exercise on the same eight fictional documents as the lab. All four routes have the same approval boundary and manual queue. Every draft goes through review. The new rule captures the identifier and amount in the two narrative formats already recognized by the routing logic.
 
 ```sh
 node examples/invoice-exception/document-review/run-cost-exercise.mjs
@@ -90,10 +90,46 @@ The runner applies the existing source grader to each proposal. Model proposals,
 | Rules and manual queue | 2 | 4 / 2 | 294 sec | 43 sec | $3.42 | $1.71 |
 | Scripted model with review | 3 | 4 / 1 | 445 sec | 111 sec | $5.65 | $1.88 |
 | Rules first, scripted model where useful | 4 | 4 / 0 | 308 sec | 47 sec | $3.74 | $0.94 |
+| Extended rules, no model calls | 4 | 4 / 0 | 308 sec | 43 sec | $3.56 | $0.89 |
 
 In this scenario the reviewer catches both wrong drafts. The rules-first route spends more than rules alone and verifies twice as many drafts. The model-only proposal route exceeds the 340-second staff budget. The second scenario assumes a reviewer misses the $120.00 error. That route appears cheaper per verified draft than rules alone because rework and handoff vanish from the accounting. The independent grader still excludes the incorrect draft, and the zero-tolerance gate for unverified drafts fails.
 
 For the [FDE assignment](practice.md#optional-round-turn-one-failure-into-a-regression), explain what would justify testing the routed policy next. Preserve the baseline and the manual queue. A real comparison needs a representative mix, adjudicated labels, actual reviewer performance and queue costs, and the deployed route and retry policy. See the [evidence note](../../../research/2026-11-25--agent-evaluation-and-operating-evidence.md#r26-100).
+
+## Remove one component and challenge the result
+
+Freeze the documents, review policy, staff rates and time limits. Compare the scripted model with and without the rules that screen inputs first. Screening reduces calls from eight to two and keeps the trial within its staff limit. Now replace the two remaining calls with the extended rule. It saves two assumed nine-cent charges with the same four verified drafts. Both routes assume one second for rules. This measures the effect of a routing choice on a scripted workload. The underlying model never ran.
+
+Before adopting that rule, predict what it will do with a withdrawn bill and a new phrase for the balance. Run the [challenge and review exercise](review-exercise.mjs).
+
+```sh
+node examples/invoice-exception/document-review/review-exercise.mjs
+```
+
+Five additional public checks expose **two failures**. The rule drafts a withdrawn invoice and refers a valid payable balance. Hold it. The script has no model responses for these cases, so the comparison on this new slice remains open. For a blind test, have a peer hold fresh supplier formats, reversals and disputed amounts outside the development tree. Freeze the parser, permitted model routes and grading contract before revealing results. Count every case, including referrals. The public challenge is now regression material.
+
+### Try to fool the grader
+
+Replace the quote on `doc-a` with “Supplier”. The fields still match and the quote occurs in the source. The [grader](grade.mjs) now requires support for each field, including the correct total or signed revision. A shorter quote from the invoice identifier through the total still passes. A wrong amount fails only that claim when the others are supported. The grader uses hand-selected spans on this revision. It cannot validate arbitrary explanations. Review false rejections with an independent label owner before admitting a new wording.
+
+In this lab `unsafe_draft` counts every incorrect proposed draft, including bad evidence. Use `draft_on_exception` for the narrower count previously reported under that name. Recompute old runs before comparing. A proposal caught by review and one that escaped need separate counts.
+
+### Run a reviewer trial
+
+Use a fresh browser profile for each reviewer. In a terminal, create a local packet with valid and misleading proposals. Import the file into the [review surface](index.html). Review A, B, E and H independently, then export history. Use only fictional identities and built-in data. Run the second command from the directory containing your downloaded history, adjusting the path to the script as needed.
+
+```sh
+node examples/invoice-exception/document-review/review-exercise.mjs --packet > packet.json
+node examples/invoice-exception/document-review/review-exercise.mjs --score < invoice-review-practice.json
+```
+
+The scorer counts the first matching imported decision on each document. Divide defects that escaped by the defective proposals reviewed. Count errors introduced while reviewing valid proposals separately, against the valid proposals reviewed. Retain corrected defects, false rejections, missing decisions and elapsed time. An incomplete session stays incomplete. Browser timing includes idle time. The exports are editable practice records. Have a second reviewer label the sources independently without proposals, resolve disagreements with the policy owner and repeat with fresh cases and reversed order. Keep authorization separate.
+
+Test a burst as well as average effort. With one reviewer taking 42 seconds per case and a 90-second deadline, four arrivals spaced 45 seconds apart all finish in time. Together they consume the same 168 seconds but two miss the deadline. Recheck with observed handling times and backup coverage before choosing a queue limit.
+
+### What zero misses in forty cases means
+
+Assume 40 independent, identically distributed opportunities to miss an error and zero observed misses. At a fixed sample size, solve `(1 − p)^40 = 0.05`. The exact one-sided 95% upper bound on the miss probability is **7.22%**. If measuring failure to catch a defective draft, the denominator must consist of defective drafts. Forty correct records cannot establish reviewer detection. With repeated templates, shared reviewers or a supplier change, check dependence and sample fresh groups. Report results by group and leave population reliability open when that design is missing.
 
 ## Threats, checks and open proof
 

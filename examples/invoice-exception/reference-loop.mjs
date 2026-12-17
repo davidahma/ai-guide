@@ -672,8 +672,8 @@ export async function runInvoiceException(input, deps) {
       }, { signal }),
       { recovery: true },
     )) === true && receiptChronologyValid;
-  } catch (error) {
-    if (error?.code !== "RECOVERY_TIME_EXCEEDED") throw error;
+  } catch {
+    serviceReceiptVerified = false;
   }
   if (serviceReceiptVerified) {
     await transition(effectState, {
@@ -745,8 +745,8 @@ export async function runInvoiceException(input, deps) {
       }, { signal }),
       { recovery: true },
     )) === true;
-  } catch (error) {
-    if (error?.code !== "RECOVERY_TIME_EXCEEDED") throw error;
+  } catch {
+    readbackAttestationVerified = false;
   }
   let postconditionVerified = false;
   if (readbackAttestationVerified && readbackChronologyValid) {
@@ -757,8 +757,8 @@ export async function runInvoiceException(input, deps) {
           ({ signal }) => deps.verifyReadback({ readback, proposal, effect, context }, { signal }),
           { recovery: true },
         )) === true;
-    } catch (error) {
-      if (error?.code !== "RECOVERY_TIME_EXCEEDED") throw error;
+    } catch {
+      postconditionVerified = false;
     }
   }
   const verified = postconditionVerified

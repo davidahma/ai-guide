@@ -49,6 +49,17 @@ Open this record at pilot entry for a customer or internal service. Handoff is c
 | Review value and adoption | Monthly service review led by owner | Decision and follow-up actions recorded | — | — |
 | Retire the workflow | Tabletop decommission | Identity, tools, state, audit, and users covered | — | — |
 
+### Unaided handoff
+
+Give a second operator and a receiving maintainer the approved runbook, access and a disposable environment. The original builder observes silently. Start with a pending case and an unseen change, then interrupt the service. Use a supervisor to stop any unsafe exercise.
+
+| Person | Demonstrate without the builder | Evidence to record |
+| --- | --- | --- |
+| Operator or backup | Find the last verified state, restart the manual queue, protect the deadline, reconcile open and completed cases, prevent duplicate work | Before/after counts, source references, time to resume, errors, escalations |
+| Maintainer or backup | Add a regression, test the change, roll back, restore and verify state, then respond to the operator's support request | Build and test evidence, recovery timing, ticket response, independent readback |
+
+Log every hint, intervention and minute of help, including zero. Distinguish ordinary required approvals from builder assistance. If either person needs a rescue or cannot account for all work, keep the gap open. Name coverage and a retest date. Repeat on a fresh variant before claiming independence. Recheck [deployment and control decisions](delivery-and-adoption-plan.md#four-separate-decisions) separately.
+
 ## Capability-transfer and dependency evidence
 
 Measure whether the receiving team can operate and change the service without hidden delivery-team work. For a retained internal service, measure dependence on the original builder and unplanned support instead. Falling temporary delivery involvement is useful only while accepted outcomes, adoption, safety, reliability, and full cost remain healthy.

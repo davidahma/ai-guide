@@ -25,6 +25,8 @@ Translate an approved workflow into the smallest coherent software system. Prese
 6. Draft the threat model and evaluation cases together. Design persistent review surfaces and start adoption and handoff work during the pilot.
 7. Define the compatible release unit and evidence needed at each release gate. Use the current evaluation-report and solution-release profiles only when model or agent behavior is selected; deterministic, optimization, or classical-ML-only systems require equivalent target-software architecture, test, provenance, deployment, rollback, and operating records without placeholder agent artifacts.
 
+8. For asynchronous work, specify [bounded submission and recovery](../../guide/library/03-agent-system-architecture.md#give-callers-a-bounded-work-interface). Exercise partial failure, contention, changed authority and uncertain effects. Name who will [reassess the architecture](../../guide/templates/architecture-decision-record.md#reassess-a-live-choice) when product, model or support conditions change.
+
 ## Output contract
 
 Return the solution composition and deviations plus the smallest complete packet applicable to the workflow: ADRs, data-context manifest, ontology, system design, behavior bundle when needed, tool and capability contracts, handoff contract when delegated, threat model, evaluation plan, adoption plan, release plan, and operating ownership.

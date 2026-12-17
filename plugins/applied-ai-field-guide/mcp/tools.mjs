@@ -3,6 +3,7 @@ import { lstat, readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { artifactTypes } from "../guide/scripts/artifact-type-names.mjs";
 import { guidancePaths } from "../guide/scripts/guide-search-corpus.mjs";
+import { parseStrictJson } from "../guide/scripts/strict-json.mjs";
 
 import {
   GuideError,
@@ -13,6 +14,7 @@ import {
   loadConfig,
   loadEngagement,
   mutateEngagement,
+  readGuideFile,
   readWorkspaceFile,
   requireClassification,
   requireEngagementModelContextPolicy,
@@ -507,7 +509,18 @@ async function guideSearch(config, input) {
   const query = requireString(input.query, "query", { min: 2, max: 200 }).toLowerCase();
   const terms = [...new Set(query.split(/\s+/).filter((term) => term.length >= 2))];
   const limit = Number.isInteger(input.limit) ? Math.min(Math.max(input.limit, 1), 10) : 6;
-  const catalog = JSON.parse(await readFile(path.join(config.guideRoot, "catalog.json"), "utf8"));
+  const { body: catalogBody } = await readGuideFile(config, "catalog.json", 1024 * 1024);
+  let catalog;
+  try {
+    catalog = parseStrictJson(catalogBody);
+  } catch {
+    throw new GuideError("GUIDE_CATALOG_INVALID", "Guide catalog must be valid JSON with unique keys");
+  }
+  if (!Array.isArray(catalog?.artifacts) || catalog.artifacts.some((entry) => !entry
+    || typeof entry.path !== "string" || typeof entry.id !== "string" || typeof entry.type !== "string"
+    || !Array.isArray(entry.tags) || entry.tags.some((tag) => typeof tag !== "string"))) {
+    throw new GuideError("GUIDE_CATALOG_INVALID", "Guide catalog requires artifact paths, IDs, types and string tags");
+  }
   const stageHints = {
     field: ["field", "reframe", "discovery"], value: ["value", "outcome", "economics"], data: ["data", "context", "readiness"],
     design: ["architecture", "design", "mechanism"], delivery: ["delivery", "adoption", "implementation"], evaluation: ["evaluation", "test", "grader"],
@@ -520,10 +533,8 @@ async function guideSearch(config, input) {
   ].filter(({ path: target }, index, all) => /\.(?:md|json)$/.test(target) && all.findIndex((item) => item.path === target) === index);
   const results = [];
   for (const candidate of candidates) {
-    let file;
-    try { file = await safeGuideFile(config, candidate.path); } catch { continue; }
-    if (file.metadata.size > config.maxReadBytes * 8) continue;
-    const body = await readFile(file.candidate, "utf8");
+    let body;
+    try { ({ body } = await readGuideFile(config, candidate.path, config.maxReadBytes * 8)); } catch { continue; }
     const lines = body.split("\n");
     let best = null;
     let section = "";

@@ -7,7 +7,7 @@
 
 The brief says “automatically correct and post invoices.” The reviewer shows you the rule that requires approval first. The [worked invoice engagement](examples/invoice-exception/engagement/README.md) follows that decision to a narrower test, with deployment still on hold. Use the [reframing playbook](playbooks/00-field-engagement-and-reframing.md) when the brief doesn’t match the work.
 
-[Start in five minutes](guide/field-guide-in-five-minutes.md) · [Decide what to fund](guide/funding-ai-for-accepted-outcomes.md) · [Review a failure path](examples/invoice-exception/durable-recovery/README.md) · [Try a practice exercise](examples/invoice-exception/document-review/practice.md)
+[Start in five minutes](guide/field-guide-in-five-minutes.md) · [Decide what to fund](guide/funding-ai-for-accepted-outcomes.md) · [Review a failure path](examples/invoice-exception/durable-recovery/README.md) · [Start practicing](guide/capability-roadmap.md#start-practicing)
 
 ## Start with the job in front of you
 
@@ -94,7 +94,7 @@ After the workflow and value are accepted, choose a [business-flow pattern](solu
 The guide is complete as documentation. To install its sixteen optional skills, run from your project with Node.js 22.20 or later:
 
 ```bash
-npx skills@1.9.0 add davidahma/ai-guide@v2.7.0
+npx skills@1.9.0 add davidahma/ai-guide@v2.8.0
 ```
 
 Commit the lockfile so a restore uses the recorded commit. Skills grant no authority or evidence. Give an agent [AGENTS.md](AGENTS.md).

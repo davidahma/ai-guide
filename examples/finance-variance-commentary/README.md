@@ -58,6 +58,20 @@ Calculate the parent total at the declared order grain, retaining each `order_id
 
 Compare the corrected result with the approved one-row-per-order report at the same source revision, population, currency, and time scope. Withhold the commentary while the totals disagree. Record the grain, keys, join cardinality, aggregation rule, and source authority in the [data-readiness assessment](../../templates/data-readiness-assessment.md) (`CTX-006`, `CTX-007`, `CTX-008`). These fictional rows supply no customer or production evidence.
 
+## Settle a disputed metric
+
+Sales asks whether orders beat plan. Dispatch means shipped orders. Finance means booked orders. The plan owner confirms that `plan-3` measures November 2026 booked orders for Parts in USD, one row per order, using `orders-report-v1`. Dispatch needs its own comparison. Record the owner, effective period, units, exclusions and revision in the [operational ontology](../../templates/operational-ontology.json). The source owner grants read scope for the department separately.
+
+```sh
+node examples/finance-variance-commentary/semantics.mjs
+```
+
+The [exercise](semantics.mjs) adds a second 10000-cent order with one line. Predict the total using parent amounts after the join, distinct amounts and one amount per order ID. The answers are 40000, 10000 and **20000** cents respectively. The last agrees with the authorized report and complete line manifest. A variance of 2000 cents against an 18000-cent plan exceeds the 1500-cent threshold for this fictional policy. Ask the owner for an explanation. The arithmetic supplies no cause.
+
+Try an unauthorized department, the shipped-order definition, a stale plan, and a missing line. Each blocks the packet. The fixture uses an in-process grant and a fixed report reader. A target service must independently bind the returned data to the approved revision and enforce row and field access at the source. If finance changes a definition, retain the earlier report, identify affected packets and approvals, recompute both versions and obtain a fresh decision.
+
+Draw `department → order → line` and `department → plan`. A keyed join and explicit version check answer this question. Consider the [evidence graph](../../blueprints/evidence-graph-and-change-intelligence.md) only if repeated impact reviews across reports miss consumers when a definition changes. Test whether a graph finds more affected consumers than a maintained dependency table at acceptable upkeep cost. A link to a report grants no permission to read it.
+
 ## Review packet
 
 For each variance, show:

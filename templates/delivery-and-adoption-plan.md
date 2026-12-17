@@ -97,6 +97,17 @@ Freeze this contract before pilot work begins. A pilot graduates only when each 
 
 Control: `FDE-003`.
 
+### Four separate decisions
+
+Record each applicable decision with its own authority, scope, date and evidence. A “yes” in one row leaves the others open. A paid diagnostic may finish with every row still open.
+
+| Decision | Accountable authority | Evidence and safe default | Named decision, date and source |
+| --- | --- | --- | --- |
+| Technical release | Designated release authority and required independent approvers | Exact build, gate results and tested rollback. Hold the release if incomplete. | — |
+| Customer deployment acceptance | Customer or internal service owner with local approval rights | Permitted site, users, support, fallback and operating capacity. Keep traffic off until accepted. | — |
+| Retire a manual control | Accountable control owner under local policy | Equivalent protection demonstrated, independent checks and manual restart exercised. Keep the control until explicitly retired. | — |
+| Recognize benefits | Finance owner with independent verification | Reconciled results, counterfactual, costs and unresolved adjustments. Leave benefit unrecognized when evidence is insufficient. | — |
+
 ## Adoption measurement contract
 
 Freeze this contract before pilot entry. Changes to the denominator, event definition, window, or source create a new measurement revision and require a documented rebaseline.
@@ -152,11 +163,21 @@ Do not expand a cohort when adoption success would exceed review, support, or re
 
 ## Adoption design
 
-| User group | Eligible segment | Current job and artifact | New surface | Benefit | New responsibility | Training | Feedback channel | Adoption contract row |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — | — | — | — |
+| User group | Eligible segment | Current job and artifact | New surface | Benefit | Responsibilities after rollout | Protected discovery and testing time | Training | Defect reporting channel and response owner | Adoption contract row |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| — | — | — | — | — | — | — | — | — | — |
+
+Before inviting affected employees to discovery, record what the sponsor has told them about the purpose of the change, expected changes in responsibilities and open decisions. Agree with their manager which duties will be covered while they document exceptions, test the workflow, or review its outputs. Link the intended use of released time to the [benefit realization record](value-case.md#benefit-realization). `FDE-003`, `VAL-002`.
+
+Give operators a way to report defects without penalty. Name who responds and how they tell the reporter what happened. Recognize discovery, testing, and reporting that leads to redesign or a stop decision as valuable contributions. If the organization approves gain-sharing, agree on attribution and eligibility before rollout, base any payout on independently verified incremental value, and include it once in lifecycle cost. `VAL-002`, `CST-001`.
 
 The production surface must expose evidence, state, uncertainty, alternatives, and permitted actions. Users must be able to correct, pause, reject, escalate, and resume work without losing the audit trail.
+
+### Rehearse a workforce transition
+
+Invite junior operators to challenge the proposed change. Record concerns in their words with permission, or use a sanitized summary. One possible objection is “If I only approve suggested matches, how will I handle a disputed credit when the service stops?” Have the manager assign paid practice time, coverage and a senior coach. Rotate cases where the team must decide from original records before seeing a suggestion. Review independent accuracy, backlog and missed deadlines across shifts before reducing manual duties.
+
+During the [unaided handoff](customer-enablement-handoff.md#unaided-handoff), interrupt the tool and ask the backup to restart manual work from the last reconciled item. Return the result and any changed duties to the person who raised the concern. If coverage or competence is missing, keep the control and narrow the rollout.
 
 ## Working adoption loop
 

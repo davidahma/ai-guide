@@ -17,6 +17,9 @@ Social, Reddit, YouTube, and news are research channels—not automatic authorit
 
 ## Current research sets
 
+- [Canadian distributor practice](2026-12-16--canadian-distributor-practice.md) — workflow and ERP sources for the synthetic receivables exercise.
+- [Managed agent security and recovery](2026-12-16--managed-agent-security-and-recovery.md) — guidance for purchased action-capable services, disclosure, containment and restore.
+
 - [Agent evaluation and operating evidence](2026-11-25--agent-evaluation-and-operating-evidence.md) — reviewed November 25. Matched-budget evaluation, recurring development suites, data lifecycle checks, scoped containment and current interoperability guidance.
 - [Analytics semantics and result evaluation](2026-10-04--analytics-semantics-and-evaluation.md) — first-party join, query-evaluation, and context-ingestion documentation; precise metric contracts and held-out result checks, without a mandatory graph stack or product accuracy claim.
 - [Workflow step redesign](2026-10-01--workflow-step-redesign.md) — inspected Varick presentation and episode notes; step necessity, upstream repair, and return-loop measures, with changed figures, composite examples, and unverified outcomes kept explicit.

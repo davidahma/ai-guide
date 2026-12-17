@@ -35,6 +35,16 @@ try {
     await page.goto(`${origin}${base}/`);
     await page.locator(".mermaid svg").first().waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `home overflow at ${width}`);
+    await page.goto(`${origin}${base}/applied-ai-capability-roadmap/`);
+    for (const capstone of ["distributor-operations", "purchased-agent", "software-maintenance"]) {
+      const capstoneRoute = `/practice/${capstone}/`;
+      const link = page.getByRole("link").filter({ visible: true }).and(page.locator(`a[href$="${capstoneRoute}"]`)).first();
+      await link.click();
+      await page.waitForURL(`${origin}${base}${capstoneRoute}`);
+      await page.getByRole("heading", { level: 1 }).first().waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${capstone} overflow at ${width}`);
+      await page.goBack();
+    }
     await page.goto(`${origin}${base}/practice/invoice-review/`);
     await page.getByRole("button", { name: /search/i }).first().click();
     await page.locator("#site-search-input").fill("invoice document");

@@ -46,8 +46,12 @@ export function createShipmentRiskWorld(options = {}) {
     cost: () => state.costUsd,
     loadShipmentContext: async (request) => {
       state.calls.push({ operation: "read_shipment_context", request: copy(request) });
-      if (request.tenant_id !== state.context.tenant_id || request.caller?.tenant_id !== state.context.tenant_id) {
-        throw Object.assign(new Error("tenant denied"), { code: "POLICY_DENIED" });
+      if (request.tenant_id !== state.context.tenant_id || request.caller?.tenant_id !== state.context.tenant_id
+        || !Array.isArray(request.caller?.scopes) || !request.caller.scopes.includes("shipment:read")) {
+        throw Object.assign(new Error("shipment read denied"), { code: "POLICY_DENIED" });
+      }
+      if (request.shipment_id !== state.context.shipment_id) {
+        throw Object.assign(new Error("shipment not found"), { code: "NOT_FOUND" });
       }
       return copy(state.context);
     },
@@ -66,22 +70,31 @@ export function createShipmentRiskWorld(options = {}) {
     },
     createReviewCase: async (request) => {
       state.calls.push({ operation: "create_review_case", request: copy(request) });
-      if (request.caller?.tenant_id !== state.context.tenant_id || !request.caller?.scopes?.includes("shipment-review:stage")) {
+      if (request.tenant_id !== state.context.tenant_id || request.caller?.tenant_id !== state.context.tenant_id
+        || request.shipment_id !== state.context.shipment_id || !Array.isArray(request.caller?.scopes)
+        || !request.caller.scopes.includes("shipment-review:stage")) {
         throw Object.assign(new Error("stage denied"), { code: "POLICY_DENIED" });
       }
-      if (request.shipment_revision !== state.context.revision || request.evidence_revision !== state.context.revision) {
+      if (typeof state.context.revision !== "string" || !state.context.revision.trim()
+        || request.shipment_revision !== state.context.revision || request.evidence_revision !== state.context.revision) {
         throw Object.assign(new Error("stale evidence"), { code: "STALE_EVIDENCE" });
       }
-      const existing = state.reviewByOperation.get(request.business_operation_id);
+      const operationKey = JSON.stringify([request.tenant_id, request.business_operation_id]);
+      const existing = state.reviewByOperation.get(operationKey);
       if (existing) {
         if (existing.proposal_digest !== request.proposal_digest) {
           throw Object.assign(new Error("operation already has a different proposal"), { code: "IDEMPOTENCY_CONFLICT" });
         }
         return copy(existing);
       }
+      if (state.reviewCases.some((review) => review.tenant_id === request.tenant_id
+        && review.shipment_id === request.shipment_id
+        && review.routing_policy_version === request.routing_policy_version)) {
+        throw Object.assign(new Error("shipment already has an active case for this policy"), { code: "IDEMPOTENCY_CONFLICT" });
+      }
       const reviewCase = { proposal_id: `case-${state.reviewCases.length + 1}`, proposal_digest: request.proposal_digest, status: "staged" };
       state.reviewCases.push({ ...copy(request), ...reviewCase });
-      state.reviewByOperation.set(request.business_operation_id, reviewCase);
+      state.reviewByOperation.set(operationKey, reviewCase);
       return copy(reviewCase);
     },
   };

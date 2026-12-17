@@ -381,6 +381,7 @@ This is a curated implementation database, not a popularity list. It favors prim
 - **Portable pattern:** Treat evaluation sandboxes as hostile-input environments; bind egress to the operation, credential, account, request shape, redirect policy, and destination rather than a host name alone.
 - **Anti-pattern:** Assuming direct-Internet denial or a destination allowlist is sufficient while package proxies, redirects, public credentials, or live accounts remain reachable.
 - **Caveat:** The disclosure remains preliminary and OpenAI states that a fuller technical report is forthcoming; do not infer an unconfirmed root cause.
+- **Follow-up, December 16:** The [August 26 technical report and response](https://openai.com/index/hugging-face-incident-and-the-road-ahead/) now document the incident. See [R26-101](2026-12-16--managed-agent-security-and-recovery.md#r26-101) for the later evidence and [isolation exercise](../examples/managed-agent/README.md#round-3-isolate-the-rehearsal). The observations above record the earlier disclosure.
 
 ## FDE, delivery, and operating-model evidence
 

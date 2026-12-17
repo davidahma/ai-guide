@@ -37,6 +37,25 @@ Make the environment legible to agents as well as people. Machine-readable Markd
 
 Skills and task context solve different problems. Put reusable procedures, guardrails, and judgment patterns in a Skill; inject the variable facts of the current customer, study, or case as contextual instructions and evidence. Listen's preference for contextual prompt engineering is a useful counterweight to turning every nuance into a rigid global recipe, while Legora emphasizes Skills for repeatable human judgment. [S03] [S05]
 
+### Give callers a bounded work interface
+
+A reviewer and an agent may need the same service in different ways. A reviewer can inspect one invoice. A queue worker needs to submit a bounded batch, release its connection and resume after interruption. Expose the same domain checks through both interfaces. Give callers stable operation IDs and compact typed results. Keep the service responsible for tenant checks, policy, state and external verification. `TOL-001`, `REL-002`.
+
+| Caller needs to… | Service response | Exercise a failure |
+| --- | --- | --- |
+| Submit several proposals | Validate the batch, state whether admission is atomic, persist intent and return IDs | A malformed last item leaves no earlier job admitted under an atomic contract |
+| Resume after a disconnect | Read current state by ID under current permissions. Return retry guidance or an event cursor. | A repeated key with changed intent must stop |
+| Use available capacity | Limit concurrent work and the total run separately. Charge retries, waiting and review. | Admit the first two reservations, defer the third and stop at the run ceiling |
+| Cancel or check completion | Distinguish queued, pending, confirmed and unresolved work. Verify committed effects independently. | A worker lost its receipt. Reconcile existing effects before replay or cancellation. |
+
+Try the [software vendor exercise](../examples/software-maintenance/README.md#exercise-the-service-interface). Record the result of each check, then identify which behaviors depend on a single coordinator. Test the corresponding guarantees in the actual queue and effect service before sharing that interface across workers.
+
+### Remove optional harness steps
+
+List every optional tool, planner, retry, summary, retrieval step and model-specific workaround. State the failure each is meant to prevent. Freeze one candidate and remove a single step at a time. Keep permissions, source checks, required reviews, effect limits and independent grading fixed. Compare paired wins and losses by slice plus tool calls, latency, reviewer effort and full cost. Retest the combined removals because one component may compensate for another. Retain a step only where its measured contribution justifies its cost and support burden.
+
+In the [invoice comparison](../examples/invoice-exception/document-review/README.md#remove-one-component-and-challenge-the-result), remove a routing step first. Then try replacing the model it invokes. Record the weak slice and any adverse result. Repeat after a provider or runtime change, using the [behavioral change rules](../operations/change-management.md#behavioral-change-assessment).
+
 ### Domain-native tools plus an escape hatch
 
 A low-floor/high-ceiling harness provides safe specialized actions for the common path and a sandboxed general tool for edge cases. Examples:

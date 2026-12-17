@@ -753,6 +753,28 @@ test("malformed authorization or verification does not affirm a decision", async
   }
 });
 
+test("an unavailable verifier preserves the committed effect for reconciliation", async () => {
+  for (const [verifier, terminalState, reason] of [
+    ["verifyServiceReceipt", "escalated", "service_receipt_invalid"],
+    ["verifyReadbackAttestation", "postcondition_failed", "readback_mismatch"],
+    ["verifyReadback", "postcondition_failed", "readback_mismatch"],
+  ]) {
+    const { deps, state } = createInvoiceWorld();
+    deps[verifier] = async () => { throw new Error("Verifier adapter unavailable"); };
+    const result = await runInvoiceException(baseInput, deps);
+    assert.equal(result.state, terminalState, verifier);
+    assert.equal(result.stop_reason, reason, verifier);
+    assert.equal(result.incident_id, "incident-1", verifier);
+    assert.equal(result.effect_receipt, undefined, verifier);
+    assert.equal(state.invoice.status, "resolved", verifier);
+    assert.equal(state.effectCreations, 1, verifier);
+    assert.equal(state.commitRequests.length, 1, verifier);
+    assert.equal(state.incidents, 1, verifier);
+    assert.equal(state.compensations, 0, verifier);
+    assert.equal(state.events.at(-1)?.state, terminalState, verifier);
+  }
+});
+
 test("a signed readback of a different applied proposal fails the postcondition", async () => {
   const { deps, state } = createInvoiceWorld({
     appliedProposal: { action: "release_duplicate_hold", amount: 25, rationale_code: "MANUAL_ADJUSTMENT" },

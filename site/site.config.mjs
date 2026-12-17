@@ -141,6 +141,27 @@ export const pages = [
       "Map the skills and team coverage an applied-AI workflow needs, then practice the work through evidence-backed missions and artifacts.",
   },
   {
+    route: "/practice/distributor-operations/",
+    source: "examples/canadian-distributor/README.md",
+    navTitle: "Distributor operations capstone",
+    title: "Applied AI Practice: Canadian Distributor Operations",
+    description: "Follow a fictional Ontario distributor from opportunity discovery and a paid diagnostic through settled credits, workforce decisions, and independent handoff.",
+  },
+  {
+    route: "/practice/purchased-agent/",
+    source: "examples/managed-agent/README.md",
+    navTitle: "Purchased agent capstone",
+    title: "Applied AI Practice: Assess a Purchased Support Agent",
+    description: "Evaluate a fictional vendor-managed support assistant using tenant evidence, current permissions, and offline security and recovery drills.",
+  },
+  {
+    route: "/practice/software-maintenance/",
+    source: "examples/software-maintenance/README.md",
+    navTitle: "Software maintenance capstone",
+    title: "Applied AI Practice: Repair and Verify an Automation",
+    description: "Use a synthetic incident to practice separating diagnosis, candidate changes, independent evaluation, and recovery evidence in a software team.",
+  },
+  {
     route: "/field-engagement-reframing/",
     source: "playbooks/00-field-engagement-and-reframing.md",
     navTitle: "Field engagement and reframing",

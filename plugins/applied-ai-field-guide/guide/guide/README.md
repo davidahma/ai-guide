@@ -224,6 +224,6 @@ If a consequential answer is missing, stay in discovery. A model choice won't re
 
 - **Run the method:** [Handbook](../playbooks/README.md).
 - **Build or review a system:** [Engineering Kit](../templates/README.md), [blueprints](../blueprints/README.md), and [examples](../examples/invoice-exception/README.md).
-- **Learn the practice:** [capability roadmap](capability-roadmap.md).
+- **Learn the practice:** [capability roadmap and three capstones](capability-roadmap.md#start-practicing).
 - **Use a recurring design hypothesis:** [solution portfolio](../solutions/README.md).
 - **Work with a coding agent:** [AGENTS.md](../AGENTS.md), the optional [task skills](../.agents/skills/), and the [Applied AI Field Guide local plugin](../plugins/applied-ai-field-guide/README.md) when local engagement continuity is useful.

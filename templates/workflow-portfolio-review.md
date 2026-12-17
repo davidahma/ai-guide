@@ -110,6 +110,17 @@ Agree the accounting boundary with the owning finance, program, or delivery role
 
 A falling customer-specific effort ratio is useful only when accepted outcomes, adoption, safety, supportability, and full cost remain healthy. Capacity gains that depend on hidden operator or customer work are not improvements.
 
+### Would a second implementation pay?
+
+Compare two engagements at the same milestone. Track what the first build cost, which version the second team actually used, and what it would have cost them to start locally. Include lost bids or presales effort under the stated allocation rule. Count founder hours at an explicit cost even if nobody submits a timesheet. Keep shared investment separate from direct contribution and reconcile each cost once.
+
+| Customer or site | Scope, volume and local constraints | Setup, mapping, validation and training hours | Support and rework hours | Recognized fee and direct costs | Contribution and margin | Accepted result and remaining local work |
+| --- | --- | --- | --- | --- | --- | --- |
+| First | — | — | — | — | — | — |
+| Second | — | — | — | — | — | — |
+
+Divide contribution by positive recognized revenue for the contribution margin. Compare forecasts separately from delivered work. Reprice, narrow or decline when local obligations consume the expected gain. Practice with the [Ontario distributor](../examples/canadian-distributor/README.md).
+
 ## Workflow variation and standardization eligibility
 
 Inventory the variation before treating several workflows as one reusable deployment. Classify each material difference as `policy-required`, `segment-specific`, `role-specific`, `system-constrained`, or `accidental dysfunction`. The first four may require a retained branch or separate cohort; the last is a candidate for repair, not a behavior to encode because it recurs.

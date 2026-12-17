@@ -26,7 +26,7 @@ The referenced `workflow-charter.json` is authoritative for shared workflow, seg
 | --- | ---: | ---: | ---: | --- |
 | Annual eligible volume | — | — | — | — |
 | Adoption rate | — | — | — | — |
-| Accepted-outcome uplift | — | — | — | — |
+| Accepted-outcome uplift and denominator (eligible or adopted) | — | — | — | — |
 | Value per accepted outcome | — | — | — | — |
 | Annual avoided loss | — | — | — | — |
 | Annual expected residual loss not already netted from unit value or avoided loss | — | — | — | — |
@@ -36,10 +36,12 @@ The referenced `workflow-charter.json` is authoritative for shared workflow, seg
 | Human review and recovery cost per eligible run | — | — | — | — |
 
 ```text
+incremental_accepted_outcomes =
+  eligible_volume × uplift_per_eligible_case
+  OR eligible_volume × measured_adoption_rate × uplift_per_adopted_case
+
 annual_gross_realized_value =
-  eligible_volume
-  × measured_adoption_rate
-  × accepted_outcome_uplift
+  incremental_accepted_outcomes
   × value_per_accepted_outcome
   + measured_avoided_loss
 
@@ -71,6 +73,18 @@ payback_months =
 ```
 
 Do not calculate payback when steady-state monthly net value is zero or negative. Avoided loss is a measured reduction from the baseline; subtract residual loss separately only when it represents harm not already netted from avoided loss or unit value. For one loss class, use either gross exposure minus residual loss or net avoided loss—never both. If residual loss is unmeasured, keep it `null`, lower confidence, and do not claim a complete net-value result. Keep one-time, fixed, variable-system, and human-review/recovery costs mutually exclusive and state the currency, period, and allocation method.
+
+### Count adoption once
+
+Choose one line for the same period, intervention and counterfactual. Uplift is a difference in rates, expressed as a fraction. A 3 percentage point improvement across 100 eligible cases means three additional outcomes, including non-use in the denominator. Applying 60% adoption again would wrongly report 1.8. If the estimate instead applies to the 60 adopted cases alone, a 5 percentage point improvement gives the same three outcomes. This second calculation assumes no incremental effect on the rest. Test spillovers and selection bias before using it. Mere exposure may differ from actual adoption.
+
+Keep settled amounts separate from unresolved promises, reversals, capacity and earlier payment. Compare matched groups at equal follow-up, count a shared credit once, and record acceleration as a timing difference unless Finance can verify a separate financing benefit. See the [distributor close](../examples/canadian-distributor/README.md).
+
+### What does delegation cost?
+
+Compare doing the work directly, preparing evidence for a human, drafting for approval and any separately authorized bounded execution. At each step, test the same eligible cases and deadlines. Include briefing, setup, monitoring, verification, correction, escalations, fallback and recovery once per applicable route. Count missed defects and false rejections against independent checks. Measure peak queue age and full cost per accepted outcome, charging unsuccessful attempts too.
+
+Advance only if the next step preserves quality, authority, capacity and value. Keep a cheaper adequate step, return to it on overload or missed defects, and stop when no safe route works. A cheaper draft cannot justify removing review. Rehearse the [manual restart](customer-enablement-handoff.md#unaided-handoff).
 
 ## Benefit realization
 

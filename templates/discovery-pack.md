@@ -49,6 +49,18 @@ Do not infer the process knower, operator, disposition authority, or verifier fr
 
 Use the machine-readable [workflow-charter template](workflow-charter.json) for the governed decision after discovery.
 
+### Negotiate the first test
+
+For a paid diagnosis, write down who can buy it, their decision, the deliverable they will accept even if the answer is to stop, fee and payment event, exclusions, evidence access, staff time, expiry and the response to missing access or a scope change. Price delivery hours and unavoidable follow-up before committing. Decline a promise that depends on an unverifiable recovery. For internal work, name the displaced priority and capacity owner instead of a fee.
+
+| First-week check | Evidence to collect |
+| --- | --- |
+| On receipt | Timestamp and timezone, sponsor, operator, independent reviewer, access owner, permitted environment, manual fallback and a decision deadline |
+| Before implementation | A normal case and exception, baseline and source revisions, pass and stop criteria, owner of each missing dependency and next check |
+| At review | First reproducible result the business reviewer accepts as answering the agreed question, including negative results. Record rejection and retry separately. |
+
+Measure wall time from the original brief to that acceptance. Report blocked intervals and active effort separately. If nothing qualifies, report elapsed time to date and the blocker. An accepted test can stop the project before a pilot. [Time to first accepted outcome and value](workflow-portfolio-review.md#stage-flow-and-pilot-graduation) run from the approved pilot start.
+
 ## Strategic and operating apertures
 
 Use this as a reconciliation pass, not a fixed interview script. Begin with the widest relevant view that is available, inspect the work and its technical seams, then return unresolved differences to the people who hold the relevant decision rights.
@@ -175,6 +187,8 @@ Use this table to distinguish current evidence from rules, professional judgment
 | Entity | | | | | | | |
 
 ## Value-verifiability matrix
+
+Make the strongest revenue idea compete with a cost or control repair for the same scarce staff time. For extra orders, estimate contribution after product cost, discounts, shipping, returns and displaced work. For a collection, separate incremental settlement from earlier cash. For efficiency, trace who can use the released hours. Compare all three on a common horizon and identify the assumption that changes the choice.
 
 | Benefit, cost, or harm | Population and period | Baseline and counterfactual | Evidence, owner, and independent verifier | Units, range, and confidence | Overlap or gap | Next test |
 | --- | --- | --- | --- | --- | --- | --- |

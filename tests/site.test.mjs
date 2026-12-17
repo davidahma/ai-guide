@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { access, readFile, stat } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 import { pages, redirects, site } from "../site/site.config.mjs";
+import { publicJsonDownloads, publicSourceFile, requireContainedRoute } from "../scripts/build-site.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputRoot = path.join(root, "site-dist");
@@ -94,11 +96,58 @@ test("site configuration defines one canonical source per route", () => {
   assert.equal(new Set(pages.map(({ title }) => title)).size, pages.length);
   assert.equal(new Set(pages.map(({ description }) => description)).size, pages.length);
   for (const page of pages) {
-    assert.match(page.route, /^\/(?:.*\/)?$/);
+    requireContainedRoute(page.route);
     assert.ok(page.description.length >= 90 && page.description.length <= 165, page.route);
   }
   const finance = pages.find(({ source }) => source === "examples/finance-variance-commentary/README.md");
   assert.equal(finance?.route, "/worked-walkthrough/finance-variance-commentary/");
+});
+
+test("publication only admits canonical routes and contained regular sources", async (t) => {
+  for (const route of ["/", "/practice/ordinary-page/"]) assert.doesNotThrow(() => requireContainedRoute(route));
+  for (const route of ["/practice/../", "/practice//", "/practice/%2e/", "/practice/not-a-route", "/practice/\n"]) {
+    assert.throws(() => requireContainedRoute(route), /supported path format/);
+  }
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "guide-site-boundary-"));
+  t.after(() => rm(temporary, { recursive: true, force: true }));
+  const repository = path.join(await realpath(temporary), "repository");
+  await mkdir(path.join(repository, "downloads"), { recursive: true });
+  const ordinary = path.join(repository, "downloads", "ordinary.json");
+  await writeFile(ordinary, "{}");
+  await writeFile(path.join(temporary, "outside.json"), "{}");
+  await symlink(path.join(temporary, "outside.json"), path.join(repository, "downloads", "external.json"));
+  await symlink(ordinary, path.join(repository, "downloads", "alias.json"));
+  await symlink(path.join(repository, "downloads"), path.join(repository, "linked-directory"));
+  assert.equal(await publicSourceFile(repository, "downloads/ordinary.json"), ordinary);
+  await assert.rejects(() => publicSourceFile(repository, "../outside.json"), /canonical repository path/);
+  await assert.rejects(() => publicSourceFile(repository, "downloads/external.json"), /escapes the repository root/);
+  await assert.rejects(() => publicSourceFile(repository, "downloads/alias.json"), /not a regular file/);
+  await assert.rejects(() => publicSourceFile(repository, "linked-directory/ordinary.json"), /unlinked regular file/);
+
+  await mkdir(path.join(repository, "templates"));
+  await writeFile(path.join(repository, "templates", "registered.json"), "{}");
+  await writeFile(path.join(repository, "templates", "local-only.json"), "{}");
+  await writeFile(path.join(repository, "catalog.json"), JSON.stringify({
+    artifacts: [{ path: "templates/registered.json" }, { path: "schemas/../outside.json" }],
+  }));
+  assert.deepEqual(await publicJsonDownloads(repository), ["templates/registered.json"]);
+});
+
+test("the practice roadmap leads to all three capstones and standalone handouts", async () => {
+  const roadmapRoute = "/applied-ai-capability-roadmap/";
+  const roadmap = await readFile(routeFile(roadmapRoute), "utf8");
+  const hrefs = matches(roadmap, /href="([^"]+)"/g)
+    .map((href) => new URL(href, site.url + roadmapRoute).pathname);
+  for (const [route, source] of [
+    ["/practice/distributor-operations/", "examples/canadian-distributor/README.md"],
+    ["/practice/purchased-agent/", "examples/managed-agent/README.md"],
+    ["/practice/software-maintenance/", "examples/software-maintenance/README.md"],
+  ]) {
+    assert.equal(pages.find((page) => page.route === route)?.source, source);
+    assert.ok(hrefs.some((href) => href.endsWith(route)), route);
+    assert.match(await readFile(routeFile(route), "utf8"), /Download Markdown/);
+    await access(path.join(outputRoot, "downloads", source));
+  }
 });
 
 test("service-referral case stays discoverable and separates reported events from fictional practice", async () => {

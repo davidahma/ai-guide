@@ -2,7 +2,7 @@
   "$schema": "../../schemas/agent-system.schema.json",
   "schema_version": "1.2.0",
   "system_id": "invoice_exception_agent",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "charter_uri": "./workflow-charter.json",
   "owners": {
     "technical": "agent-platform",
@@ -55,42 +55,42 @@
       "uri": "./behavior-bundle.json",
       "version": "3.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
+      "digest": "sha256:11a742d98b1110105494e6e362fbb7fa40d8bf0cf22c4a788ee9729706df9214"
     },
     "prompt_bundle": {
       "component_id": "invoice_prompt_bundle",
       "uri": "./behavior-bundle.json",
       "version": "1.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
+      "digest": "sha256:11a742d98b1110105494e6e362fbb7fa40d8bf0cf22c4a788ee9729706df9214"
     },
     "harness": {
       "component_id": "invoice_harness",
       "uri": "./behavior-bundle.json",
       "version": "3.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
+      "digest": "sha256:11a742d98b1110105494e6e362fbb7fa40d8bf0cf22c4a788ee9729706df9214"
     },
     "context_policy": {
       "component_id": "invoice_context_policy",
       "uri": "./behavior-bundle.json",
       "version": "3.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
+      "digest": "sha256:11a742d98b1110105494e6e362fbb7fa40d8bf0cf22c4a788ee9729706df9214"
     },
     "tool_bundle": {
       "component_id": "invoice_tool_bundle",
       "uri": "./behavior-bundle.json",
       "version": "3.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
+      "digest": "sha256:11a742d98b1110105494e6e362fbb7fa40d8bf0cf22c4a788ee9729706df9214"
     },
     "guardrail_policy": {
       "component_id": "invoice_guardrail_policy",
       "uri": "./behavior-bundle.json",
       "version": "3.0.0",
       "schema_version": "1.0.0",
-      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab"
+      "digest": "sha256:11a742d98b1110105494e6e362fbb7fa40d8bf0cf22c4a788ee9729706df9214"
     }
   },
   "workflow": {
