@@ -4,6 +4,15 @@ Notable changes to this project are recorded here.
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-16
+
+- Connect the five practice missions to one progression and three capstones. The existing invoice engagement remains the complete worked engagement.
+- Add synthetic exercises for distributor operations, purchased agent security, and software maintenance, with independent evaluation, incident recovery, and operating handoff.
+- Correct invoice trial feasibility and value attribution. Extend guidance on delegation, reviewer performance, mechanism selection, and business-outcome reconciliation.
+- Extend security practice to purchased service changes, workload identities, disclosure without writes, and recovery under current authority.
+- Harden site inputs and route validation, local plugin configuration and replay, and shipment review-case identity and scope. Require evidence for every executed trial before accepting a repeated-trial result.
+- Refresh public routes, repository checks, and the local plugin. Net file-count change for the consolidation layers is zero.
+
 ## [2.7.0] - 2026-12-07
 
 - Add an offline invoice exercise that compares verified drafts, reviewer workload, and full cost under three routes across the same eight synthetic cases. Include a reviewer-miss scenario that shows why a cheaper route can still fail its safety gate.
@@ -425,7 +434,8 @@ Notable changes to this project are recorded here.
 - Add a transactional invoice-exception reference with executable policy, runtime, contract, and adversarial replay tests.
 - Add a dated evidence ledger with explicit source-quality and claim boundaries.
 
-[Unreleased]: https://github.com/davidahma/ai-guide/compare/v2.7.0...HEAD
+[Unreleased]: https://github.com/davidahma/ai-guide/compare/v2.8.0...HEAD
+[2.8.0]: https://github.com/davidahma/ai-guide/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/davidahma/ai-guide/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/davidahma/ai-guide/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/davidahma/ai-guide/releases/tag/v2.5.0

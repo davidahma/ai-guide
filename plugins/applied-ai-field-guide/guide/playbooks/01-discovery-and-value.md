@@ -167,9 +167,7 @@ Use the [value-case template](../templates/value-case.md). A transparent plannin
 
 ```text
 annual_realized_value =
-  eligible_volume
-  × measured_adoption_rate
-  × accepted_outcome_uplift
+  incremental_accepted_outcomes
   × value_per_accepted_outcome
   + measured_avoided_loss
   - residual_loss_adjustment
@@ -184,6 +182,8 @@ residual_loss_adjustment =
   0 when the exposure is already netted from unit value or avoided loss
   otherwise separately attributed residual or incremental harm
 ```
+
+For incremental accepted outcomes, multiply eligible volume by the change per eligible case. Only multiply by adoption when the rate change applies exclusively to adopted cases. [Count adoption once](../templates/value-case.md#count-adoption-once) and document what happened to everyone else.
 
 Use ranges when inputs are uncertain. Avoided loss is a measured reduction from the baseline; subtract residual loss separately only when it represents harm not already netted from avoided loss or unit value. For one loss class, use either gross exposure minus residual loss or net avoided loss—never both. If residual loss is unmeasured, keep it `null`, lower confidence, and do not claim a complete net-value result. Declare the attribution method: comparison group, before/after with controls, time-series intervention, reconciliation, or owner-approved proxy. Report confidence and sensitivity rather than hiding them inside a single ROI number.
 

@@ -375,6 +375,9 @@ export function evaluationReportSemanticErrors(report, label = "evaluation repor
   if (trials.count > 1 && (!trials.independent || !trials.state_reset_between_trials)) {
     errors.push(`${label} repeated trials must be independent and reset state between trials`);
   }
+  if (trials.count > 1 && (decision.status === "accept" || qualification?.status === "qualified")) {
+    errors.push(`${label} acceptance or qualification across repeated trials requires per-trial execution evidence, which evaluation output 1.0 does not support`);
+  }
   if (population.evaluated_cases > 0 && trials.count < 1) {
     errors.push(`${label} evaluated cases require at least one recorded trial`);
   }

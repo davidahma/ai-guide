@@ -6,9 +6,40 @@ This roadmap is for applied-AI engineers, product and workflow owners, service o
 
 It is not a certification, hiring standard, fixed curriculum, or claim that one title owns every responsibility. Titles and team boundaries vary. Evaluate the work, authority, evidence, and operating responsibility instead.
 
-## Choose the responsibility, not the title
+## Start practicing
 
-No live engagement to practice on? Start with the [self-contained invoice practice packet](../examples/invoice-exception/document-review/practice.md). It supplies a messy brief, source documents, staged reveals, a flawed submission, a browser review exercise and several defensible decisions. You can complete it without customer access.
+1. **Rehearse with an open book.** Work the [guided invoice practice packet](../examples/invoice-exception/document-review/practice.md), which includes worked decisions. Correct a draft in the browser, compare your reasoning with the walkthrough and export the history.
+2. **Test a change.** Turn one wrong amount into a regression, then run the [cost comparison](../examples/invoice-exception/document-review/README.md#compare-the-cost-of-accepted-drafts). Bring a one-page recommendation to a reviewer. The [five missions](#five-practice-missions) below explain what to look for at each step.
+3. **Take a blind assessment.** Give a peer the reviewer key for the [distributor case](../examples/canadian-distributor/review.md). Ask them to reveal evidence in order and use a private variant if you know the published cases. Give them your runbook and ask them to recover a case without you. See the other [capstones](#three-capstones) for different decisions.
+4. **Take one question into the field.** With permission, observe a real case, predict the next disposition and have the operator explain where your reasoning failed. Follow the next comparable case through its actual outcome. Keep a [personal experience record](../templates/field-learning-register.md#personal-experience-record) in the approved workspace.
+
+## Five levels of evidence
+
+Assess one skill at a time. Record the environment alongside the level, for example “operate, simulated outage” or “implement, supervised customer trial.” A local exercise supports a practice claim only. These levels confer no credentials, access or release authority.
+
+A local rehearsal does not substitute for production experience, user acceptance, or target-system approval.
+
+| Level | Demonstrate | Evidence a peer can challenge |
+| --- | --- | --- |
+| 1. Explain | Reconstruct a decision and where authority ends | Prediction, cited source, unknown and reason to stop |
+| 2. Implement | Build and run the smallest change | Reproducible before/after case, negative test and fallback |
+| 3. Adapt to variation | Handle an unseen exception or revised constraint | Frozen first attempt, changed decision and unaffected comparison |
+| 4. Operate | Detect trouble, contain it and reconcile pending work | Time-stamped recovery, result readback, impact and remaining uncertainty |
+| 5. Transfer | Another operator and maintainer handle a change and recovery | Their independent results, every intervention and any failed repeat |
+
+## Three capstones
+
+| Practice | Decision to defend |
+| --- | --- |
+| [Ontario distributor](../examples/canadian-distributor/README.md) | What should a CFO pay to change, and what can Finance recognize at close? |
+| [Purchased support assistant](../examples/managed-agent/README.md) | What can a customer verify about a vendor agent, and what stays blocked? |
+| [Software company maintaining domain AI](../examples/software-maintenance/README.md) | Which repair restores the workflow, and how would another maintainer know? |
+
+For a blind practical, have a peer keep the answer key and introduce a fresh variant privately. Public cases and published tests are rehearsals. Give the learner only the current brief and permitted tools. Before each reveal, save the prediction, decision, source or unknown, authority, cost, fallback and stop condition. Keep first attempts. A justified simplification or refusal can earn full credit.
+
+Ask the reviewer to mark each decision **unsupported**, **defensible from the evidence**, or **independently reproduced**. Record the correction and repeat on a different case. Fabricated evidence or bypassed authority requires a new attempt regardless of other results. Preserve recurring mistakes in the [field failure catalog](../templates/field-learning-register.md#field-failure-catalog).
+
+## Choose the responsibility, not the title
 
 These roles overlap. The useful distinction is what each person remains accountable for after a design meeting or customer workshop ends.
 
@@ -86,7 +117,7 @@ For a local exercise in this repository, start with the [invoice document-review
 
 ## Five practice missions
 
-Use these missions in order when learning the method. On real work, enter at the current lifecycle stage and preserve prior evidence. A repository exercise demonstrates reasoning and implementation technique; it does not substitute for production experience, user acceptance, or target-system approval.
+Use these missions as checkpoints for the [practice sequence](#start-practicing). On real work, enter at the current lifecycle stage and preserve prior evidence.
 
 ### Mission 1: rescue an inherited brief
 

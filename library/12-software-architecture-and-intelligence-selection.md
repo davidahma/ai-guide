@@ -22,6 +22,27 @@ Do not ask “where should we use an LLM?” Ask “what mechanism can make this
 
 Use a [selection record](../templates/intelligence-selection-record.md) for each consequential decision. The record must show the deterministic, optimization, classical ML, foundation-model, and human alternatives considered when relevant; it is not a mandate to introduce every component. [R26-40] [R26-56]
 
+## Decide what to improve
+
+An invoice reviewer reports an obsolete amount. Freeze the decision time, available inputs, authority, slice mix and acceptance task. A reviewer must be able to verify the current amount or see why it needs manual resolution. Reproduce the first wrong step. Test one change against the same cases before spending on a larger system.
+
+| First observed failure | Candidate change | What would justify keeping it? |
+| --- | --- | --- |
+| The signed revision never reached the service | Repair ingestion and reconcile missing versions | The source and admitted revision agree at the decision cutoff |
+| Retrieval found the revision but the summary lost the qualifier | Supply the permitted evidence directly and compare with the summary | Fewer unsupported totals without extra disclosure or an overloaded queue |
+| The latest arrival overwrote a newer revision | Fix the ordering rule in code | Reordering or replaying old events cannot regress the decision |
+| The reader cannot distinguish a missing document from denied access | Improve the tool’s typed result and recovery path | The authorized operator can resolve the gap without the caller learning restricted contents |
+| Evidence is sufficient but variable prose still causes errors | Try a narrower prompt, a smaller model and the current model on matched cases | The least costly qualifying route preserves correct referrals and evidence under the same limits |
+| A recurring interpretation error survives simpler changes | Consider training only with permitted examples, stable judgments and a separate holdout | Incremental gains on unseen groups cover labeling, training, refresh, serving and rollback costs |
+
+Keep changing facts and policy in governed sources. Training a historical answer into weights cannot keep it current or confer permission. Freeze the before and after versions, record test exclusions and preserve the best simpler route. A candidate remains untested when labels, rights or budget are missing. See the [selection record](../templates/intelligence-selection-record.md) and [revision repair](../examples/software-maintenance/README.md#reproduce-the-report).
+
+### Reassess the architecture each quarter
+
+Use a quarterly appointment as a starting cadence for a changing product. Review sooner when pricing, a model, a customer requirement, a vendor’s native feature or an operating dependency changes. The product and service owners reopen one [architecture decision](../templates/architecture-decision-record.md#reassess-a-live-choice) with the latest eligible workload, failure costs, support hours, alternatives, compatibility and exit costs. Compare continuing as is, simplifying, replacing and retiring the route.
+
+Suppose the host system now offers revision ordering. Replay the late-copy, withdrawal and conflicting-revision cases through the supported interface. If ordering passes but the host cannot show which source a reviewer saw, keep the current evidence check and limit replacement to ordering. Have the backup maintainer demonstrate reversal with pending work. Retire the old path only after an owner verifies the replacement and accepts ongoing support.
+
 ## Draw the system before any model or agent loop
 
 At minimum, create these four views in an [architecture decision record](../templates/architecture-decision-record.md):

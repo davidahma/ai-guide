@@ -2,7 +2,7 @@
   "$schema": "../../schemas/behavior-bundle.schema.json",
   "schema_version": "1.0.0",
   "bundle_id": "invoice_exception_behavior_bundle",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "status": "candidate",
   "components": [
     {
@@ -32,7 +32,7 @@
       "configuration": {
         "entrypoint": "runInvoiceException",
         "runtime_uri": "reference-loop.mjs",
-        "runtime_digest": "sha256:8737a11f8123934d2a3bcb1fcaf4cecc7b00b28d53434e2fad8e0ef82255ec92"
+        "runtime_digest": "sha256:214624847815d668bb27948eef24e21b4e643e779045a784f349a1a7e0ca58ca"
       }
     },
     {

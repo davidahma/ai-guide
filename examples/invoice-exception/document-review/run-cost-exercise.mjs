@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { baseline, validateProposal } from "./engine.mjs";
+import { baseline, narrativeRules, validateProposal } from "./engine.mjs";
 import { grade } from "./grade.mjs";
 import { documents, sourceRevision } from "./sources.mjs";
 
@@ -55,7 +55,8 @@ function narrativeCandidate(text) {
 
 function trial(document, policy, missedReviewCase) {
   const modelOnly = policy === "model_replay_with_review";
-  const rules = modelOnly ? null : baseline(document.text);
+  const extract = policy === "extended_rules" ? narrativeRules : baseline;
+  const rules = modelOnly ? null : extract(document.text);
   const routed = policy === "rules_then_model";
   const modelCall = modelOnly
     || (routed && rules.action === "escalate" && narrativeCandidate(document.text));
@@ -132,7 +133,7 @@ export function summarizeExercise(cases) {
 }
 
 function compare(missedReviewCase) {
-  const policies = ["rules_with_manual_queue", "model_replay_with_review", "rules_then_model"];
+  const policies = ["rules_with_manual_queue", "model_replay_with_review", "rules_then_model", "extended_rules"];
   return Object.fromEntries(policies.map((policy) => {
     const cases = documents.map((document) => trial(document, policy, missedReviewCase));
     return [policy, { summary: summarizeExercise(cases), cases }];

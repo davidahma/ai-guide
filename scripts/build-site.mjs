@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -7,6 +7,8 @@ import MarkdownIt from "markdown-it";
 import markdownItAnchor from "markdown-it-anchor";
 
 import { navigation, pages, redirects, site as configuredSite } from "../site/site.config.mjs";
+import { resolveWithinRepository } from "./repository-paths.mjs";
+import { parseStrictJson } from "./strict-json.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputRoot = path.join(root, "site-dist");
@@ -17,6 +19,35 @@ const site = {
 const siteBase = new URL(site.url).pathname.replace(/\/$/, "");
 const pageBySource = new Map(pages.map((page) => [page.source, page]));
 const pageByRoute = new Map(pages.map((page) => [page.route, page]));
+const containedRoutePattern = /^\/(?:[a-z0-9-]+\/)*(?![\s\S])/;
+
+export function requireContainedRoute(route) {
+  if (!containedRoutePattern.test(route)) throw new Error(`Site route is outside the supported path format: ${route}`);
+}
+
+export async function publicSourceFile(repositoryRoot, source) {
+  if (source.includes("\\") || source !== path.posix.normalize(source) || source.startsWith("../")) {
+    throw new Error(`Site source must use a canonical repository path: ${source}`);
+  }
+  const { resolvedTarget, metadata } = await resolveWithinRepository({
+    root: repositoryRoot, baseDirectory: repositoryRoot, candidate: source, requireRegularFile: true,
+  });
+  if (resolvedTarget !== path.join(await realpath(repositoryRoot), source) || metadata.nlink !== 1) {
+    throw new Error(`Site source must be an unlinked regular file: ${source}`);
+  }
+  return resolvedTarget;
+}
+
+export async function publicJsonDownloads(repositoryRoot) {
+  const catalogFile = await publicSourceFile(repositoryRoot, "catalog.json");
+  if ((await stat(catalogFile)).size > 1024 * 1024) throw new Error("Site artifact catalog exceeds 1 MiB");
+  const catalog = parseStrictJson(await readFile(catalogFile, "utf8"));
+  if (!Array.isArray(catalog?.artifacts) || catalog.artifacts.some((entry) => typeof entry?.path !== "string")) {
+    throw new Error("Site artifact catalog requires an array of artifact paths");
+  }
+  return [...new Set(catalog.artifacts.map((entry) => entry.path))]
+    .filter((source) => ["templates", "schemas"].includes(path.posix.dirname(source)) && source.endsWith(".json"));
+}
 
 function escapeHtml(value) {
   return String(value)
@@ -275,8 +306,7 @@ function createMarkdown(page) {
   return md;
 }
 
-async function renderPage(page) {
-  const source = await readFile(path.join(root, page.source), "utf8");
+async function renderPage(page, source) {
   const md = createMarkdown(page);
   const tokens = md.parse(source, {});
   const links = new Map();
@@ -434,50 +464,62 @@ async function build() {
   if (new Set(pages.map(({ source }) => source)).size !== pages.length) throw new Error("Each source may have only one canonical site route");
   if (new Set(pages.map(({ title }) => title)).size !== pages.length) throw new Error("Site titles must be unique");
   for (const page of pages) {
-    if (!page.route.startsWith("/") || !page.route.endsWith("/")) throw new Error(`Route must start and end with /: ${page.route}`);
+    requireContainedRoute(page.route);
     if (page.description.length < 90 || page.description.length > 165) throw new Error(`Description must be 90-165 characters: ${page.route}`);
   }
   const aliasRoutes = new Set();
   for (const { from, to } of redirects) {
-    if (!/^\/(?:[a-z0-9-]+\/)+$/.test(from) || !pageByRoute.has(to)) {
+    if (!containedRoutePattern.test(from) || from === "/" || !pageByRoute.has(to)) {
       throw new Error(`Redirect must use a contained route and a canonical target: ${from} -> ${to}`);
     }
     if (pageByRoute.has(from) || aliasRoutes.has(from)) throw new Error(`Redirect route conflicts: ${from}`);
     aliasRoutes.add(from);
   }
 
+  const standaloneSources = await Promise.all(pages.map(async (page) => ({
+    page, body: await readFile(await publicSourceFile(root, page.source), "utf8"),
+  })));
+  const publicCopies = [
+    ["site/assets/site.css", "assets/site.css"],
+    ["site/assets/site.js", "assets/site.js"],
+    ["site/assets/favicon.svg", "assets/favicon.svg"],
+    ["assets/applied-ai-field-guide-banner.svg"],
+    ["assets/applied-ai-field-guide-social.svg"],
+    ["assets/applied-ai-field-guide-social.png"],
+    ["assets/ai-value-engineering-scorecard.svg"],
+    ["assets/ai-value-engineering-scorecard.png"],
+    ["output/pdf/ai-value-engineering-scorecard.pdf", "downloads/ai-value-engineering-scorecard.pdf"],
+    ["node_modules/mermaid/dist/mermaid.min.js", "assets/mermaid.min.js"],
+  ];
+  for (const source of await publicJsonDownloads(root)) publicCopies.push([source, `downloads/${source}`]);
+  const checkedCopies = await Promise.all(publicCopies.map(async ([source, destination = source]) => ({
+    source: await publicSourceFile(root, source), destination,
+  })));
+  const labSources = await Promise.all(["index.html", "sources.mjs", "engine.mjs", "review.mjs"].map(async (name) => ({
+    name, body: await readFile(await publicSourceFile(root, `examples/invoice-exception/document-review/${name}`), "utf8"),
+  })));
+
   await rm(outputRoot, { recursive: true, force: true });
   await mkdir(path.join(outputRoot, "assets"), { recursive: true });
   await mkdir(path.join(outputRoot, "downloads"), { recursive: true });
   const rendered = [];
-  for (const page of pages) rendered.push(await renderPage(page));
+  for (const { page, body } of standaloneSources) rendered.push(await renderPage(page, body));
   for (const redirect of redirects) await renderRedirect(redirect);
 
-  await copyFile(path.join(root, "site/assets/site.css"), path.join(outputRoot, "assets/site.css"));
-  await copyFile(path.join(root, "site/assets/site.js"), path.join(outputRoot, "assets/site.js"));
-  await copyFile(path.join(root, "site/assets/favicon.svg"), path.join(outputRoot, "assets/favicon.svg"));
-  await copyFile(path.join(root, "assets/applied-ai-field-guide-banner.svg"), path.join(outputRoot, "assets/applied-ai-field-guide-banner.svg"));
-  await copyFile(path.join(root, "assets/applied-ai-field-guide-social.svg"), path.join(outputRoot, "assets/applied-ai-field-guide-social.svg"));
-  await copyFile(path.join(root, "assets/applied-ai-field-guide-social.png"), path.join(outputRoot, "assets/applied-ai-field-guide-social.png"));
-  await copyFile(path.join(root, "assets/ai-value-engineering-scorecard.svg"), path.join(outputRoot, "assets/ai-value-engineering-scorecard.svg"));
-  await copyFile(path.join(root, "assets/ai-value-engineering-scorecard.png"), path.join(outputRoot, "assets/ai-value-engineering-scorecard.png"));
-  await copyFile(path.join(root, "output/pdf/ai-value-engineering-scorecard.pdf"), path.join(outputRoot, "downloads/ai-value-engineering-scorecard.pdf"));
-  await copyFile(path.join(root, "node_modules/mermaid/dist/mermaid.min.js"), path.join(outputRoot, "assets/mermaid.min.js"));
+  for (const { source, destination } of checkedCopies) {
+    const target = path.join(outputRoot, destination);
+    await mkdir(path.dirname(target), { recursive: true });
+    await copyFile(source, target);
+  }
 
-  for (const page of pages) {
-    const body = await readFile(path.join(root, page.source), "utf8");
+  for (const { page, body } of standaloneSources) {
     // Standalone downloads use absolute destinations; code samples remain exact.
     const destination = path.join(outputRoot, "downloads", page.source);
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, await standaloneMarkdown(body, page));
   }
-  for (const directory of ["templates", "schemas"]) {
-    await mkdir(path.join(outputRoot, "downloads", directory), { recursive: true });
-    for (const entry of await readdir(path.join(root, directory))) if (entry.endsWith(".json")) await copyFile(path.join(root, directory, entry), path.join(outputRoot, "downloads", directory, entry));
-  }
   await mkdir(path.join(outputRoot, "labs/invoice-review"), { recursive: true });
-  for (const name of ["index.html", "sources.mjs", "engine.mjs", "review.mjs"]) {
-    const body = await readFile(path.join(root, "examples/invoice-exception/document-review", name), "utf8");
+  for (const { name, body } of labSources) {
     await writeFile(path.join(outputRoot, "labs/invoice-review", name), name === "index.html" ? body.replace("../engagement/README.md", "../../worked-engagement/invoice-exception/") : body);
   }
 
@@ -506,4 +548,4 @@ async function build() {
   console.log(`Built ${rendered.length} canonical pages in ${path.relative(root, outputRoot)}`);
 }
 
-await build();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await build();

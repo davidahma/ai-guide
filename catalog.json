@@ -1,8 +1,38 @@
 {
   "$schema": "./schemas/artifact-catalog.schema.json",
   "schema_version": "1.1.0",
-  "updated": "2026-11-25",
+  "updated": "2026-12-16",
   "artifacts": [
+    {
+      "id": "example.canadian-distributor",
+      "type": "example",
+      "path": "examples/canadian-distributor/README.md",
+      "tags": ["field-discovery", "practice", "value", "handoff"]
+    },
+    {
+      "id": "example.managed-agent",
+      "type": "example",
+      "path": "examples/managed-agent/README.md",
+      "tags": ["practice", "security", "recovery", "third-party"]
+    },
+    {
+      "id": "example.software-maintenance",
+      "type": "example",
+      "path": "examples/software-maintenance/README.md",
+      "tags": ["practice", "evaluation", "change", "recovery"]
+    },
+    {
+      "id": "evidence.canadian-distributor-practice",
+      "type": "evidence",
+      "path": "research/2026-12-16--canadian-distributor-practice.md",
+      "tags": ["field-discovery", "finance", "evidence"]
+    },
+    {
+      "id": "evidence.managed-agent-security-and-recovery",
+      "type": "evidence",
+      "path": "research/2026-12-16--managed-agent-security-and-recovery.md",
+      "tags": ["security", "incident", "recovery"]
+    },
     {
       "id": "evidence.agent-evaluation-and-operating-evidence",
       "type": "evidence",

@@ -6,6 +6,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { parseStrictJson } from "./strict-json.mjs";
+
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const source = path.join(root, "plugins", "applied-ai-field-guide");
 const pluginParent = path.join(os.homedir(), "plugins");
@@ -67,7 +69,7 @@ async function readPriorConfig(candidate) {
   if (!metadata.isFile()) throw new Error("existing configuration must be a regular file");
   let config;
   try {
-    config = JSON.parse(await readFile(candidate, "utf8"));
+    config = parseStrictJson(await readFile(candidate, "utf8"));
   } catch (error) {
     throw new Error(`existing configuration is invalid: ${error.message}`);
   }

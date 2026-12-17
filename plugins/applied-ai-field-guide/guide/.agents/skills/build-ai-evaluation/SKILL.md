@@ -13,7 +13,7 @@ Evaluate the product claim in its real environment, not an isolated model answer
 2. When model or agent behavior is selected, use the [evaluation-case](../../../templates/evaluation-case.json) and [evaluation-report](../../../templates/evaluation-report.json) contracts. For a deterministic, optimization, or classical-ML-only system, use an equivalent target-software evaluation record; do not create placeholder model or agent artifacts.
 3. Confirm the tested boundary is current and has no unresolved material reframe. Inspect the target system, threat model, workflow charter, [data-context manifest](../../../templates/data-context-manifest.json), selected components, tools, operating budgets, and real failure history. Inspect the behavior bundle only when one applies.
 4. If the declared design uses a solution artifact, resolve it through the [solution portfolio](../../../solutions/README.md) and read only the selected business-flow pattern and optional vertical profile. Use acceptance, operating, and non-claim sections as case seeds; they are not evaluation evidence.
-5. Apply `EVA-001` through `EVA-006`, `SEC-004`, `REL-002`, `OPS-004`, and `CST-002` from the [control catalog](../../../controls/control-catalog.json).
+5. Apply `EVA-001` through `EVA-007`, `SEC-004`, `REL-002`, `OPS-004`, and `CST-002` from the [control catalog](../../../controls/control-catalog.json).
 
 ## Workflow
 
@@ -25,7 +25,8 @@ Evaluate the product claim in its real environment, not an isolated model answer
 6. When the task requires many optimization experiments, bind the initial artifact, objective, development evaluator, and separately controlled promotion evaluator before search. Preserve each falsifiable hypothesis, factual result, reusable insight, artifact revision, and disposition. Let development evidence steer search, but keep the promotion evaluator hidden from and immutable to proposal and execution; a held-out result still proceeds through ordinary approval and release gates.
 7. When deployment depends on human review or routing, define the candidate oversight-policy class and workflow success first. Select the policy on development evidence, freeze it, and qualify the complete human-AI operating point on a disjoint holdout using an appropriate lower confidence bound. Record autonomous coverage, review burden, routing-signal quality, reviewer effectiveness and whether it is measured or assumed, latency, capacity, total cost, sampling dependence, risk constraints, and requalification triggers. Replay saved terminal trajectories only when intervention cannot change the trajectory; otherwise rerun or simulate the policy in the loop.
 8. Validate outputs, external effects, readback, stop reasons, latency, cost, and resource use—not only final text.
-9. Produce the model/agent evaluation report when that profile applies; otherwise produce the equivalent target-software evaluation record. Record `accept`, `inconclusive`, or `reject`, with limitations and required follow-up.
+9. For historical replay, [separate knowable evidence from later outcomes](../../../library/04-production-evaluation-and-governance.md#reconstruct-a-decision-without-hindsight) and reconcile intake with observed effects. [Challenge graders and reviewers](../../../library/09-evaluation-corpus-and-review-loops.md#check-the-reviewer-grader-and-simulated-user) with plausible errors and valid alternatives. Declare which simulated behaviors lack human comparison.
+10. Produce the model/agent evaluation report when that profile applies; otherwise produce the equivalent target-software evaluation record. Record `accept`, `inconclusive`, or `reject`, with limitations and required follow-up.
 
 ## Output contract
 

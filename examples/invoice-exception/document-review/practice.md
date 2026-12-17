@@ -2,6 +2,8 @@
 
 Allow 45–60 minutes. You can do this alone, with a peer, or with the local copilot. Everything needed is supplied here and in the linked source records. All organizations, people, observations and numbers in this exercise are fictional. You do not need an employer's data or an approved customer engagement.
 
+This packet includes worked decisions for open-book practice. To assess a first attempt without visible answers, use the [capstone instructions](../../../guide/capability-roadmap.md#three-capstones) with a peer.
+
 ## Your Monday brief
 
 The sponsor wants “automatic invoice resolution by Friday.” A demo extracted three tidy invoices successfully. You have been asked to turn it into a pilot. Your deliverable is one page explaining what may proceed, what must wait, which evidence changed your mind, and the next accountable action. Do not start with an agent architecture.

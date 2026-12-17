@@ -23,6 +23,7 @@ Choose intelligence route by route. An agent is an option, not the starting assu
 4. Select the smallest mechanism that meets the accepted outcome, risk ceiling, latency, maintainability, and cost constraints.
 5. For every selected route, record version, authority ceiling, evidence, evaluation, cost allocation, monitor, fallback, and retirement trigger.
 6. Keep policy enforcement, privileged effects, and authoritative state transitions outside model generation. Justify multi-agent work only through real context, permission, latency, or specialization boundaries.
+7. For an existing system, [compare repairs on one task](../../guide/templates/intelligence-selection-record.md#compare-repairs-on-one-task). Remove an optional step and test the strongest credible simpler alternative under the same constraints. Record untested options, training rights if applicable and the next reassessment.
 
 ## Output contract
 

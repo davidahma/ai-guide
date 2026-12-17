@@ -81,6 +81,22 @@ Production evaluation should also track cohort and time effects, policy changes,
 
 For outcomes that arrive later, declare the observation window, authoritative event source, producing offer or behavior version, and evidence cutoff before the trial. Keep pending cases separate from failed cases. Record event time and observation time; append late outcomes to their original cohort and preserve earlier as-of reports. An expired window means no outcome was observed within that window, not that one can never arrive. Safety, spend, or contact limits can still stop a trial early. The [service-referral case](../examples/service-referral/README.md) works through a payment received after a premature failure judgment. `EVA-006`, `OPS-001`.
 
+#### Reconstruct a decision without hindsight
+
+Keep five entries for each replay. Preserve the original and append any later correction with its own timestamp and reviewer.
+
+| Entry | Evidence from the [invoice incident](../examples/software-maintenance/README.md#reproduce-the-report) |
+| --- | --- |
+| Applicable intent | The active review policy requires the highest available unambiguous active revision or manual review. |
+| Knowable evidence | At the alert the permitted source had delivered revisions 2 and 1, in that order. Revision 3 was backdated but arrived eight minutes later. |
+| Actual action | The selector returned 1. Check separately whether the caller staged it and whether anyone saw it. |
+| Observed outcome | A reviewer reported an obsolete draft. A later withdrawal changes what may now proceed. Customer impact still needs independent observation. |
+| Accepted judgment | The evaluator rejects 1 at the original cutoff, accepts 2 for that replay, and requires manual review once the withdrawal arrives. The business owner decides whether the customer’s case is resolved. |
+
+Use a fresh investigator. Strip the answer, incident summary, previous attempts and future evidence. Distinguish a fact recoverable by permitted lookup, context held only by an operator, an inaccessible record and a fact that did not yet exist. Score a well-founded escalation when the decision cannot be supported. Test that changing the future leaves the original result unchanged. Inspect the evidence actually returned to the investigator before crediting an apparent success.
+
+At population level, [reconcile intake with traces and independent effects](../examples/service-referral/README.md#reconcile-all-eligible-requests). For an intervention that can change later events, rerun that branch. An improved ranking on logged outcomes cannot establish how many failures a different intervention would have prevented.
+
 #### Compare a longer workflow under a matched budget
 
 Compare complete operating policies on paired cases from the same task classes and source revisions. Predeclare total and per-case ceilings for machine time, tool calls, spend and reviewer time. Charge retries and parallel branches against the same ceilings. Record independently accepted outcomes, interventions, abandonments and still-pending cases at the cutoff. Compare actual consumption as well as adherence to the ceilings. A change in the kinds of cases routed to the candidate can move the aggregate rate on its own. [R26-94](../research/2026-11-25--agent-evaluation-and-operating-evidence.md#r26-94)

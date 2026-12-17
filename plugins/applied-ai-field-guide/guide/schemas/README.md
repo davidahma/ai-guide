@@ -31,4 +31,6 @@ The current agent-system, evaluation-report, and solution-release contracts are 
 
 Schema validity does not prove that a value is true or a control is implemented. Templates provide canonical structural examples; executable examples and release evidence must prove behavior.
 
+Evaluation output 1.0 binds one execution observation per case. Repository validation requires evidence for each independent trial before a repeated-trial claim can be accepted or used to qualify deployment. A report can record a multi-trial experiment as inconclusive with the current format.
+
 For a breaking change, update the schema version, canonical template, governed examples, validator mapping, positive and negative tests, and the applicable note in the [`docs/migrations/` index](../docs/migrations/README.md). Evaluation Case 1.1 users should follow the [reference-authority migration](../docs/migrations/evaluation-case-1.1.md); Evaluation Report 1.1 users should follow the [deployment-qualification migration](../docs/migrations/evaluation-report-1.1.md); Workflow Charter 1.2 users should follow the [residual-loss migration](../docs/migrations/workflow-charter-1.2.md); Solution Release 1.2 users should follow the [data-context migration](../docs/migrations/solution-release-1.2.md).

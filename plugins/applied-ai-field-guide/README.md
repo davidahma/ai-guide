@@ -108,19 +108,42 @@ Use canonical artifact-type names when saving revisions: `field-observation-log`
 
 ## Install from this checkout
 
-From a trusted checkout:
+Use a trusted Git checkout of the release and make Node.js 22.12 or later available to both your shell and Codex. Prepare the local package with these commands.
 
 ```bash
 npm ci --ignore-scripts
-npm run plugin:sync
 npm run plugin:validate
-python3 ~/.codex/skills/.system/plugin-creator/scripts/create_basic_plugin.py applied-ai-field-guide --with-marketplace
-node scripts/install-guide-plugin.mjs --replace
-python3 ~/.codex/skills/.system/plugin-creator/scripts/read_marketplace_name.py
-codex plugin add applied-ai-field-guide@personal
+node scripts/install-guide-plugin.mjs
 ```
 
-The scaffold command creates the supported personal marketplace entry. The installation script then replaces only the scaffolded `~/plugins/applied-ai-field-guide` package. A fresh installation creates `~/Applied-AI-Engagements`; migration reuses the existing workspace. It refuses to replace an existing plugin unless `--replace` is supplied. Replacement first moves the prior installation to a timestamped backup beside it. If the marketplace helper prints a name other than `personal`, use that validated name in the final command.
+Add the following entry to the `plugins` array in `~/.agents/plugins/marketplace.json`. Preserve any existing entries and the marketplace name. For a first marketplace, create that file with the full example.
+
+```json
+{
+  "name": "personal",
+  "interface": { "displayName": "Personal" },
+  "plugins": [
+    {
+      "name": "applied-ai-field-guide",
+      "source": { "source": "local", "path": "./plugins/applied-ai-field-guide" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}
+```
+
+An existing `applied-ai-field-guide` entry should point to `./plugins/applied-ai-field-guide` and needs no duplicate. The path is relative to the personal marketplace root. See the [OpenAI marketplace file format](https://developers.openai.com/plugins/build/plugins#marketplace-metadata).
+
+Check the marketplace name and install the plugin, substituting that name for `personal` if needed. If the marketplace is absent from the listing, register the local source with `codex plugin marketplace add ~` and check the listing again.
+
+```bash
+codex plugin marketplace list --json
+codex plugin add applied-ai-field-guide@personal
+codex plugin list --json
+```
+
+The installer copies the package to `~/plugins/applied-ai-field-guide`. A fresh installation creates `~/Applied-AI-Engagements`. Migration reuses the existing workspace. If the source package already exists, follow the update procedure below. Use the [full Git checkout](https://github.com/davidahma/ai-guide) for exercises that call repository tests or build the site.
 
 Start a new Codex task after installation so the plugin and its MCP process are loaded. Do not submit this personal package to the public OpenAI plugin directory.
 
@@ -131,18 +154,18 @@ After verifying the new installation against the existing workspace, remove only
 For a new Guide release, validate the trusted checkout, replace the installed source package, and reinstall through Codex. Read `codex plugin list --json` first to confirm the existing plugin's marketplace name; substitute that name if it is not `personal`:
 
 ```bash
-npm run plugin:sync
+npm ci --ignore-scripts
 npm run plugin:validate
 node scripts/install-guide-plugin.mjs --replace
 codex plugin add applied-ai-field-guide@personal
 codex plugin list --json
 ```
 
-Confirm that the installed entry reports the new release version and is enabled. Start a new task after reinstallation to pick up the changed skills and MCP process. Do not edit the marketplace or cache by hand.
+Replacing the source package saves its previous version in a timestamped backup beside the installed source. Confirm that the installed entry reports the new release version and is enabled. Start a new task after reinstallation to pick up the changed skills and MCP process. Use the host CLI to manage the installed cache.
 
 Regenerate the plugin from a Git checkout. Stage any intentional new canonical Guide files before running `npm run plugin:sync`. The sync takes its file list from the Git index and copies the working-tree content for those paths. Release archives already contain the generated plugin.
 
-For a same-version development refresh, use the official `update_plugin_cachebuster.py` helper if the host provides it. Helper locations vary, and the [current OpenAI plugin-authoring source](https://github.com/openai/plugins/tree/main/.agents/skills/plugin-creator) does not include it. If it is unavailable, prepare and validate a new version rather than inventing a cache edit. An older host may also provide `read_marketplace_name.py`; the installed CLI listing is the supported way to inspect the marketplace on this host.
+For a same-version development refresh, use the official `update_plugin_cachebuster.py` helper if the host provides it. Helper locations vary. If it is unavailable, prepare and validate a new version.
 
 ## Disable and recover
 

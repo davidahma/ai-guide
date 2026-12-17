@@ -16,11 +16,13 @@ An **accepted outcome** is a completed unit of work that an independent verifier
 expected net value =
   eligible volume
   × expected adoption
-  × expected incremental accepted-outcome rate
+  × expected incremental accepted-outcome rate per adopted case
   × value per accepted outcome
   − expected lifecycle cost
   − expected residual loss not already netted from avoided loss or unit value
 ```
+
+If the forecast already measures change across all eligible cases, use that rate directly and omit the adoption multiplier. [Check both denominators](../templates/value-case.md#count-adoption-once) before comparing a forecast to actual results.
 
 ```text
 realized net value =

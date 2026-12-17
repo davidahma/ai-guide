@@ -610,6 +610,21 @@ test("evaluation decisions are independent and trial aggregation is explicit", a
   assert.ok(errors.some((error) => error.includes("single-pass aggregation")));
 });
 
+test("case-level output cannot support accepted or qualified repeated trials", async () => {
+  const report = acceptedEvaluation(await json("templates/evaluation-report.json"));
+  report.evaluator.output.schema_version = "1.0.0";
+  Object.assign(report.trials, { count: 2, aggregation: "mean", independent: true, state_reset_between_trials: true });
+  const errors = () => evaluationReportSemanticErrors(report, "report");
+  const missingTrialEvidence = (error) => error.includes("requires per-trial execution evidence");
+  assert.ok(errors().some(missingTrialEvidence));
+
+  report.decision.status = "inconclusive";
+  assert.deepEqual(errors(), []);
+
+  report.deployment_qualification = { status: "qualified" };
+  assert.ok(errors().some(missingTrialEvidence));
+});
+
 test("accepted evaluations reject contamination and derived environment drift", async () => {
   const contaminated = acceptedEvaluation(await json("templates/evaluation-report.json"));
   contaminated.contamination_controls.known_exposures = ["The candidate author reviewed the hidden expected outcome."];

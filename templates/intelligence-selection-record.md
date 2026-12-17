@@ -52,6 +52,16 @@ When the selected mechanism feeds another model, optimizer, policy, or workflow,
 
 For a bounded classification or routing decision, an optional comparison uses the **same source-bound, held-out cases** for rules, a conventional classifier, a compact structured-output model, and a decision-only model. Exclude a route when it cannot meet the data or authority contract. Set thresholds on development cases, freeze them for the holdout, and report false negatives and positives by risk slice, abstentions, calibration where meaningful, review load, latency, and full cost per accepted outcome. Check provider egress and retention before submitting case material. Typed output, a low unit price, or a vendor benchmark does not establish decision quality or permission to act. Keep arithmetic, policy, and effects at the trusted software boundary. [R26-88](../research/2026-09-23--decision-models-and-decision-learning.md#r26-88), [R26-89](../research/2026-09-23--decision-models-and-decision-learning.md#r26-89)
 
+## Compare repairs on one task
+
+Use the [improvement comparison](../library/12-software-architecture-and-intelligence-selection.md#decide-what-to-improve) after an observed failure. Identify the first wrong step and its evidence. Preserve the current route and the same cases, authority, thresholds and review budget. Record each candidate separately.
+
+| Change to source, context, code, tool, model or training | Observed gains and losses by slice | Full cost and support burden | Keep, reject or untested with reason |
+| --- | --- | --- | --- |
+| — | — | — | — |
+
+For training, identify label authority, permitted use, disjoint evaluation groups, refresh triggers, model replacement and rollback. Missing rights or an unstable target block the training comparison.
+
 ## Decision
 
 Record the selected mechanism, approver, date, limitations, and next review. Link an [architecture decision record](architecture-decision-record.md) when the choice changes the system boundary, data contract, security posture, or release unit.

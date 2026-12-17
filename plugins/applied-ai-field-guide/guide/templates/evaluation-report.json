@@ -111,9 +111,9 @@
         {
           "component_id": "node-dependency-lock",
           "uri": "../package-lock.json",
-          "version": "2.7.0",
+          "version": "2.8.0",
           "schema_version": null,
-          "digest": "sha256:3c1bcc54ae084c7547439e554a66cb7a713b01c18d20e9f89bd5c73e8d4afff9"
+          "digest": "sha256:c50a6134c845230896fc90202d8ff5155a403d305ee71da6f6c27d638312b5da"
         },
         {
           "component_id": "operational-ontology",
@@ -144,7 +144,7 @@
           "digest": "sha256:4fe9e3f8ddb9a904f0e85889699369179dd66e0123600ef16167e5d415fded74"
         }
       ],
-      "environment_digest": "sha256:bfbe838422139d9b98b0acf684a9b0f373a3c4ed3d250b66da2d71ae29aade98",
+      "environment_digest": "sha256:f7119b187900fb0c25054381c2a8f81962dc01912022106fcb24f196c1070be1",
       "network_mode": "not_executed"
     }
   },
@@ -180,7 +180,7 @@
       "uri": null,
       "version": null,
       "schema_version": null,
-      "digest": "sha256:59635cb7488d9f681a77dcc65636119784ba018db4738547626f93ae97ca28fa"
+      "digest": "sha256:e0e1eb08306a928fc0427254166558379db429193451427162fab7dc4e4ae691"
     },
     "minimum_confidence": 0.95
   },

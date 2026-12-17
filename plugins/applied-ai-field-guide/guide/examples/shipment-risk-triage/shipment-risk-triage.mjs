@@ -57,6 +57,9 @@ function validateContext(context, input, now) {
   if (context.status !== "in_transit" || !Number.isFinite(context.shipment_value_usd) || context.shipment_value_usd < 0) {
     throw codeError("CONTEXT_INVALID", "shipment context is not eligible for risk triage");
   }
+  if (typeof context.revision !== "string" || !context.revision.trim()) {
+    throw codeError("CONTEXT_INVALID", "shipment context has no evidence revision");
+  }
   if (!isFresh(context.observed_at, now)) {
     throw codeError("EVIDENCE_STALE", "shipment or carrier evidence is stale");
   }

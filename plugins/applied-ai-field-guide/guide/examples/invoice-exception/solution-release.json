@@ -2,11 +2,11 @@
   "$schema": "../../schemas/solution-release.schema.json",
   "schema_version": "1.2.0",
   "release_id": "invoice_exception_reference_release",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "release_status": "review",
-  "release_digest": "sha256:6afb1ffc4d3cbf797b624640efaf401b4c19bfa6b1e4d50eb1b496ff145cc7c3",
+  "release_digest": "sha256:4c911df315f1e62c8d092fe3652e8decb38a89b656ed6df95d6ae87edf0bc407",
   "owner": "reference-release-maintainer",
-  "created_at": "2026-08-07T18:00:00Z",
+  "created_at": "2026-12-17T02:04:22.418Z",
   "workflow_charter_uri": "workflow-charter.json",
   "agent_system_uri": "agent-system.json",
   "evaluation_report_uri": "evaluation-report.json",
@@ -42,17 +42,17 @@
     {
       "role": "agent_system",
       "uri": "agent-system.json",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "schema_version": "1.2.0",
-      "digest": "sha256:7f4ef23c70b33781a812e8b9ef444ef93cc8d65fa30433ea1480a2714bbf6269",
+      "digest": "sha256:bca82feb2ebb5abd3d9438faae7f612ad5d123f7e79fb7bcaf2523cb6de6d420",
       "change_summary": "Bind the exact workflow topology, authority, and behavior contract."
     },
     {
       "role": "behavior_bundle",
       "uri": "behavior-bundle.json",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "schema_version": "1.0.0",
-      "digest": "sha256:3835e7e8f7af9fc7cf2536d85a32a8201caff83520576858a0021e1e10d03fab",
+      "digest": "sha256:11a742d98b1110105494e6e362fbb7fa40d8bf0cf22c4a788ee9729706df9214",
       "change_summary": "Bind the exact runtime, policy, tool, and capability component graph."
     },
     {
@@ -154,9 +154,9 @@
     {
       "role": "evaluation",
       "uri": "evaluation-report.json",
-      "version": "2.0.11",
+      "version": "2.0.12",
       "schema_version": "1.1.0",
-      "digest": "sha256:625c370fb2da1f69019ecd821ec9a21fac13f9b138360744dc9e4c081370c109",
+      "digest": "sha256:fa6810abdf79e0cb86e541a5f8b154e4ac623bd1481da54485276693de4d5ede",
       "change_summary": "Bind the isolated deterministic regression claim and raw runner evidence."
     },
     {
@@ -164,7 +164,7 @@
       "uri": "reference-loop.mjs",
       "version": "3.0.0",
       "schema_version": null,
-      "digest": "sha256:8737a11f8123934d2a3bcb1fcaf4cecc7b00b28d53434e2fad8e0ef82255ec92",
+      "digest": "sha256:214624847815d668bb27948eef24e21b4e643e779045a784f349a1a7e0ca58ca",
       "change_summary": "Bind the exact bounded state-machine runtime under review."
     },
     {
@@ -180,7 +180,7 @@
       "uri": "../../operations/incident-runbook.md",
       "version": null,
       "schema_version": null,
-      "digest": "sha256:0b3fefd4bd78542756ea755efe6dbb126d4affc325f9b8a97270b24fbb5e7c5d",
+      "digest": "sha256:fa22becc62608588fd73fae28b56e2f09cb2cf9e1abf6640e66c710ac6bae1c8",
       "change_summary": "Bind the incident, containment, recovery, and evidence procedure."
     }
   ],

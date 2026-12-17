@@ -62,6 +62,22 @@ These fields define the minimum deployment span. They are not accepted by the st
 | `agent.tool.error_class` | retryable / terminal / authorization / validation / escalation |
 | `agent.tool.duration_ms` | integer |
 
+## Reconcile intake, traces and real outcomes
+
+Start upstream of the agent. At a named cutoff, have the intake owner freeze the eligibility rule, source revision, time zone, segment and count of distinct eligible work items. Keep the stable business key across retries. Reconcile three records under access controls. `CTX-009`, `OPS-001`, `OPS-006`.
+
+1. **Intake.** For each eligible key, find all attempts or an explicit manual, excluded-by-policy, waiting or dropped disposition. Preserve unexpected trace keys and duplicates separately.
+2. **Runtime.** Compare the work ledger with traces, including denials, timeouts, retries and collection failures. Distinguish intentionally sampled detail from a missing account of a case. Keep a minimal reconciliation record outside the sampled spans when detailed traces are optional.
+3. **Destination.** Join permitted effects and disclosures to independent observations in both directions. Flag absent, duplicate, unexpected and unlinked deliveries. Check the business postcondition separately. A successful call can still correspond to a pending outcome.
+
+Report eligible keys, accounted-for keys, untraced attempts, unresolved effects and independently accepted outcomes by cutoff and segment. If the intake extract has a gap, report the observed counts and mark population coverage unknown. With zero eligible cases the rate is undefined. Assign missing evidence to its source owner, hold dependent decisions, and publish late corrections as a new revision. Try the [service-referral reconciliation](../examples/service-referral/README.md#reconcile-all-eligible-requests).
+
+## Evidence of disclosure
+
+Record the difference between permission to read, a service returning data, a recipient receiving it and a person viewing it. One event rarely proves all four. For sensitive routes, agree with the source and recipient owners on a restricted evidence record. Link the run, tenant, policy decision, resource revision, class, purpose, destination and time to an opaque observation reference. Include derived outputs, cache hits, retries, fallback providers and exports. Define the coverage window and gaps, who can inspect the record and when to delete it.
+
+Keep these observations in an approved domain record or separate closed event contract. The state-transition schema excludes these fields. Preserve minimized identifiers instead of raw content. A missing recipient log leaves delivery unknown. Use the [disclosure procedure](incident-runbook.md#investigate-a-disclosure-without-a-write) even when the write count is zero. `TOL-005`, `SEC-004`, `OPS-001`.
+
 ## Required policy event
 
 This example is a deployment event shape, not an alternative payload for `trace-event.schema.json`. A production implementation MUST define a closed schema, retention class, correlation fields, and redaction policy for it.

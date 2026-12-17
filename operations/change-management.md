@@ -59,6 +59,8 @@ isolated branch/environment
 
 Merge, deploy, healthy runtime, accepted outcome, and realized value are different events. Record each separately.
 
+<a id="behavioral-change-assessment"></a>
+
 ## Model/agent behavioral-change rules
 
 Apply these additional rules when a model or agent route changes. Other selected mechanisms still require route-specific regression, effect, safety, cost, and rollback evidence under the same promotion sequence.

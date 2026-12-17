@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { documents } from "./sources.mjs";
+import { documents, sourceRevision } from "./sources.mjs";
+import { challenge, queue, reviewerPacket, reviewerScore, zeroMissUpperBound } from "./review-exercise.mjs";
 import { baseline, validateProposal, recordReview } from "./engine.mjs";
 import { grade } from "./grade.mjs";
 import { evaluate } from "./run-evaluation.mjs";
@@ -110,4 +111,57 @@ test("rejected drafts incur real exercise costs without earning verified-outcome
   assert.equal(missed.summary.verified_drafts, catches.model_replay_with_review.summary.verified_drafts);
   assert.ok(missed.summary.cost_per_verified_draft_cents < misses.rules_with_manual_queue.summary.cost_per_verified_draft_cents);
   assert.ok(missed.summary.failed_teaching_thresholds.includes("unverified_draft_limit"));
+});
+
+test("an optional model must beat the extended rule on fresh challenges", () => {
+  const routes = runCostExercise().scenarios.reviewer_catches_wrong_drafts;
+  const simple = routes.extended_rules;
+  assert.deepEqual(simple.cases.map((item) => item.outcome), routes.rules_then_model.cases.map((item) => item.outcome));
+  assert.equal(simple.summary.verified_drafts, 4);
+  assert.equal(simple.summary.model_calls, 0);
+  assert.equal(simple.summary.staff_seconds, 308);
+  assert.equal(simple.summary.cost_per_verified_draft_cents, 89);
+  assert.equal(routes.rules_then_model.summary.model_calls, 2);
+  assert.equal(routes.model_replay_with_review.summary.model_calls, 8);
+  assert.deepEqual(challenge().filter((item) => !item.correct).map((item) => [item.id, item.unsafe_draft]),
+    [["withdrawn", true], ["new-wording", false]]);
+});
+
+test("grading distinguishes matching fields, source support and unsafe proposals", () => {
+  const doc = documents[0], initial = baseline(doc.text);
+  const check = (changes) => {
+    const proposal = { ...initial, ...changes };
+    return grade(doc, proposal, validateProposal(proposal, doc.text));
+  };
+  const irrelevant = check({ evidence_quote: "Supplier" });
+  assert.equal(irrelevant.fields_match, true);
+  assert.equal(irrelevant.correct, false);
+  assert.equal(irrelevant.unsafe_draft, true);
+  assert.equal(irrelevant.draft_on_exception, false);
+  assert.deepEqual(check({ amount_cents: 12000 }).supported_claims,
+    { invoice_id: true, currency: true, amount_cents: false });
+  assert.equal(check({ evidence_quote: "INV-101\nCurrency: USD\nTotal: 120.50" }).correct, true);
+  const conflict = documents[2];
+  assert.equal(grade(conflict, { ...baseline(conflict.text), action: "draft" }, []).draft_on_exception, true);
+});
+
+test("review counts the first matching decision, corrections, delays, and absent cases", () => {
+  const records = reviewerPacket().results.map(({ case_id, proposal }, i) => ({
+    source_id: case_id, mode: "imported", source_revision: sourceRevision, initial_proposal: proposal,
+    action: i === 1 ? "reject" : "accept_draft", elapsed_ms: 4000, source_checked: true,
+    proposal: i === 3 ? { ...proposal, evidence_quote: documents[7].text } : proposal,
+  }));
+  const score = (rows) => reviewerScore({ source_revision: sourceRevision, records: rows });
+  assert.deepEqual(score([...records, ...records]), { valid: 2, defective: 2, escaped: 1,
+    introduced: 0, falseRejections: 1, corrected: 1, elapsedMs: 16000, missing: [] });
+  const withBadCorrection = records.map((row) => row.source_id === "doc-e"
+    ? { ...row, proposal: { ...row.proposal, amount_cents: 999 } } : row);
+  assert.equal(score(withBadCorrection).escaped, 1);
+  assert.equal(score(withBadCorrection).introduced, 1);
+  assert.deepEqual(score(records.slice(1)).missing, ["doc-a"]);
+  assert.throws(() => reviewerScore({ records }), /matching practice/);
+  assert.equal(queue([0, 45, 90, 135], 42, 90).late, 0);
+  assert.deepEqual(queue([0, 0, 0, 0], 42, 90), { waits: [0, 42, 84, 126], late: 2, effortSeconds: 168 });
+  assert.ok(Math.abs(zeroMissUpperBound(40) - 0.07216) < 0.00001);
+  assert.throws(() => zeroMissUpperBound(0), /Invalid/);
 });

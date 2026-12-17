@@ -8,7 +8,7 @@ Read [AGENTS.md](AGENTS.md) before modifying this repository.
 
 ## Core entry points
 
-- Self-contained learner packet: [Invoice practice](examples/invoice-exception/document-review/practice.md)
+- Practice progression: [Capability roadmap](guide/capability-roadmap.md#start-practicing) and [three capstones](guide/capability-roadmap.md#three-capstones).
 - Source-to-draft model and operator lab: [Document review](examples/invoice-exception/document-review/README.md)
 - Governed retrieval and ranking lab: [Invoice policy retrieval evaluation](examples/invoice-exception/retrieval-evaluation/README.md)
 

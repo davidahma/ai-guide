@@ -17,6 +17,47 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const pluginRoot = path.join(root, "plugins", "applied-ai-field-guide");
 const repositoryVersion = JSON.parse(await readFile(path.join(root, "package.json"), "utf8")).version;
 
+test("guide search fails closed on a linked, oversized or malformed catalog", async (t) => {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "guide-catalog-boundary-"));
+  t.after(() => rm(temporary, { recursive: true, force: true }));
+  const guide = path.join(temporary, "guide");
+  const workspace = path.join(temporary, "workspace");
+  await mkdir(guide);
+  await mkdir(workspace);
+  const configuration = path.join(temporary, "config.json");
+  await writeFile(configuration, JSON.stringify({ guide_root: guide, workspace_root: workspace }));
+  const catalog = path.join(guide, "catalog.json");
+  const fixture = path.join(temporary, "catalog-fixture.json");
+  await writeFile(fixture, '{"artifacts":[]}');
+  await symlink(fixture, catalog);
+  const search = () => callToolInProcess(configuration, "guide_search", { query: "example" });
+  await assert.rejects(search, { code: "SYMLINK_DENIED" });
+  await rm(catalog);
+  await writeFile(catalog, " ".repeat(1024 * 1024 + 1));
+  await assert.rejects(search, { code: "READ_LIMIT" });
+  await writeFile(catalog, '{"artifacts":[{"path":"README.md","tags":[{}]}]}');
+  await assert.rejects(search, { code: "GUIDE_CATALOG_INVALID" });
+});
+
+test("runtime and installer reject ambiguous confidential-context configuration", async (t) => {
+  const home = await mkdtemp(path.join(os.tmpdir(), "guide-duplicate-policy-"));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const workspace = path.join(home, "engagements");
+  const config = path.join(home, ".config", "fde", "config.json");
+  await mkdir(workspace);
+  await mkdir(path.dirname(config), { recursive: true });
+  const initial = JSON.stringify({ guide_root: root, workspace_root: workspace, allow_confidential_model_context: false });
+  const ambiguous = `${initial.slice(0, -1)},"allow_confidential_model_context":true}`;
+  await writeFile(config, ambiguous);
+  await assert.rejects(() => loadConfig({ env: {}, home }), {
+    code: "CONFIG_INVALID", message: /duplicate object key/,
+  });
+  const installed = installForHome(home);
+  assert.notEqual(installed.status, 0);
+  assert.match(installed.stderr, /duplicate object key/);
+  assert.equal(await readFile(config, "utf8"), ambiguous);
+});
+
 test("search reaches canonical uncataloged chapters and canonical validation is automatic", async (t) => {
   const temporary = await mkdtemp(path.join(os.tmpdir(), "guide-coverage-"));
   const workspace = path.join(temporary, "engagements"); await mkdir(workspace);
@@ -80,6 +121,33 @@ const guideFiles = [
   "LICENSE", "NOTICE", "README.md", "SECURITY.md", "SUPPORT.md", "catalog.json", "llms.txt", "package.json", "package-lock.json",
   "output/pdf/ai-value-engineering-scorecard.pdf",
 ];
+
+test("a valid operation ID can match an inherited property name", async (t) => {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "guide-own-operation-"));
+  t.after(() => rm(temporary, { recursive: true, force: true }));
+  const workspace = path.join(temporary, "engagements");
+  const config = path.join(temporary, "config.json");
+  await mkdir(workspace);
+  await writeFile(config, JSON.stringify({ guide_root: root, workspace_root: workspace }));
+  const engagement = {
+    engagement_id: "operation-test", title: "Local practice", workflow: "Review a fixture",
+    tenant: "synthetic", classification: "public", retention_summary: "Temporary test",
+  };
+  await callToolInProcess(config, "engagement_start", engagement);
+  const save = {
+    engagement_id: engagement.engagement_id, operation_id: "constructor", artifact_id: "practice-note",
+    artifact_type: "native-record", format: "md", content: "# Synthetic note", source_refs: [], depends_on: [], status: "draft",
+  };
+  const first = await callToolInProcess(config, "artifact_save_revision", save);
+  const second = await callToolInProcess(config, "artifact_save_revision", save);
+  assert.equal(first.idempotent_replay, false);
+  assert.equal(second.idempotent_replay, true);
+  assert.equal(second.artifact.revision, first.artifact.revision);
+  await assert.rejects(
+    () => callToolInProcess(config, "artifact_save_revision", { ...save, content: "# New input" }),
+    { code: "OPERATION_CONFLICT" },
+  );
+});
 const guideDirectories = [
   "assets", "blueprints", "controls", "docs", "examples", "guide", "library", "operations", "patterns",
   "playbooks", "research", "schemas", "scripts", "solutions", "templates",
@@ -179,7 +247,23 @@ test("the Applied AI Field Guide plugin manifest, MCP declaration, and generated
 
   const canonicalRoot = path.join(root, ".agents", "skills");
   const packagedRoot = path.join(pluginRoot, "skills");
-  const canonicalFiles = await filesBelow(canonicalRoot);
+  const isCheckout = await stat(path.join(root, ".git")).then(() => true, (error) => {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  });
+  let indexedPaths;
+  if (isCheckout) {
+    const index = spawnSync("git", ["ls-files", "--cached", "-z"], { cwd: root, encoding: "utf8" });
+    assert.equal(index.status, 0, index.stderr || String(index.error));
+    indexedPaths = new Set(index.stdout.split("\0").filter(Boolean));
+  }
+  const canonicalSources = async (directory) => {
+    if (!indexedPaths) return filesBelow(path.join(root, directory));
+    const prefix = directory + "/";
+    return [...indexedPaths].filter((file) => file.startsWith(prefix)).map((file) => file.slice(prefix.length))
+      .sort((left, right) => left.localeCompare(right));
+  };
+  const canonicalFiles = await canonicalSources(".agents/skills");
   const packagedFiles = await filesBelow(packagedRoot);
   assert.deepEqual(packagedFiles, canonicalFiles);
   assert.equal(canonicalFiles.filter((file) => file.endsWith("/SKILL.md")).length, 16);
@@ -199,8 +283,9 @@ test("the Applied AI Field Guide plugin manifest, MCP declaration, and generated
   }
   const snapshotMappings = guideFiles.map((file) => ({ source: file, target: file }));
   for (const directory of guideDirectories) {
-    for (const file of await filesBelow(path.join(root, directory))) {
-      snapshotMappings.push({ source: path.posix.join(directory, file), target: path.posix.join(directory, file) });
+    for (const file of await canonicalSources(directory)) {
+      const source = path.posix.join(directory, file);
+      snapshotMappings.push({ source, target: source });
     }
   }
   for (const file of canonicalFiles) snapshotMappings.push({ source: path.posix.join(".agents/skills", file), target: path.posix.join(".agents/skills", file) });

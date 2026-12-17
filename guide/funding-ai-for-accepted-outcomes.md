@@ -46,6 +46,8 @@ In this fictional comparison, the current route costs USD 144 for 36 verified pa
 
 The CFO can reopen qualification at the one-week review if the candidate costs less than USD 4 per verified packet, matches the baseline's verified outcomes, refers unresolved cases to the existing receivables queue, has zero material errors in accepted packets, and stays within 120 reviewer minutes for the candidate. Otherwise the receivables manager keeps the existing process and records which gate failed. Claim submission and rollout require separate approval. Finance verifies any later incremental recovery and counts a shared credit once. The [invoice lab comparison](../examples/invoice-exception/document-review/README.md#compare-the-cost-of-accepted-drafts) shows how to put review and fallback into the route comparison.
 
+Try the [Ontario distributor capstone](../examples/canadian-distributor/README.md) to negotiate a paid diagnosis, test an earlier intervention and reconcile two closes. It uses a separate fictional company and Canadian dollars.
+
 ## Ask for one decision contract
 
 Before a pilot, require a short, inspectable answer to these questions:
@@ -56,9 +58,12 @@ Before a pilot, require a short, inspectable answer to these questions:
 | What outcome matters? | A source event or accountable reviewer can independently accept it | “The agent completed the task” |
 | Who owns the decision? | Business, operational, risk, technical, and receiving-service owners are named | The delivery team owns every decision indefinitely |
 | What may the system do? | The maximum effect, approval path, stop conditions, and recovery are explicit | Autonomy is treated as the objective |
+| What changes for the people doing the work? | The sponsor states whether the aim is lower spending, avoided hiring, redeployment, or better quality or throughput. Name who allocates released time and what affected employees have been told. | Operators are asked to design and test the change before they know how it could affect their work. |
 | What must be true economically? | Baseline, eligible population, attribution, full cost, residual loss, and stop threshold are falsifiable | Time saved is annualized before adoption or acceptance is measured |
 | What happens when the brief is wrong? | Competing claims stay cited; an authorized person accepts, rejects, or defers a scoped reframe | The project quietly rewrites its goal after failure |
 | Can the operating team own it? | Users can inspect and correct the work; the receiving team exercises release, support, incident, rollback, and retirement | Handoff means a document folder and a training call |
+
+Discuss the workforce objective with affected operators before asking them to contribute. Use the [delivery and adoption plan](../templates/delivery-and-adoption-plan.md#adoption-design) to reserve time for their participation and record any planned change in responsibilities.
 
 ## Release money in evidence stages
 
@@ -80,7 +85,7 @@ Keep technical performance, operator acceptance, adoption, business value, full 
 
 In the hypothetical [invoice-exception engagement](../examples/invoice-exception/engagement/README.md), the team promised to resolve and post eligible exceptions automatically. Field evidence shows that a reviewer must approve a staged correction before posting.
 
-The reframe narrows the slice to recommendation and staging. The manual queue remains the fallback. A review-only trial would measure usable review packets and reviewer effort; it would not count ledger corrections. The [worked value case](../examples/invoice-exception/engagement/value-case.md) forecasts $320 per month in net time value for a later authorized workflow, assuming 240 independently verified ledger corrections. Small misses in adoption, acceptance, review effort, or support cost erase that margin.
+The reframe narrows the slice to recommendation and staging. The manual queue remains the fallback. A review-only trial would measure usable review packets and reviewer effort; it would not count ledger corrections. The [worked value case](../examples/invoice-exception/engagement/value-case.md) forecasts $320 per month in net time value for a later authorized workflow, assuming 240 independently verified ledger corrections. Small misses in adoption, acceptance, review effort, or support cost erase that margin. A [hypothetical time comparison](../examples/invoice-exception/engagement/value-case.md#when-preparation-gets-faster-and-review-gets-slower) shows when the team should hold despite an overall capacity gain.
 
 The fixture runtime passes five committed deterministic cases, including authority and duplicate-safety paths. That is useful engineering evidence. It is not customer value, adoption, deployment approval, or handoff proof. The worked review therefore says: continue as a review-only shadow candidate; do not deploy.
 

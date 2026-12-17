@@ -15,6 +15,8 @@ import { constants as fsConstants } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { parseStrictJson } from "../guide/scripts/strict-json.mjs";
+
 const identifierPattern = /^[a-z][a-z0-9-]{2,63}$/;
 const classificationRank = new Map([["public", 0], ["internal", 1], ["confidential", 2], ["restricted", 3]]);
 const maxStateBytes = 5 * 1024 * 1024;
@@ -111,7 +113,7 @@ export async function loadConfig({ env = process.env, home = os.homedir() } = {}
       if ((await lstat(current)).isSymbolicLink()) throw new GuideError("CONFIG_INVALID", "configuration paths cannot contain symbolic links");
     }
     if (!(await lstat(candidate)).isFile()) throw new GuideError("CONFIG_INVALID", "configuration must be a regular file");
-    return JSON.parse(await readFile(candidate, "utf8"));
+    return parseStrictJson(await readFile(candidate, "utf8"));
   };
   let raw;
   try {
@@ -262,8 +264,8 @@ export async function mutateEngagement(config, engagementId, operationId, operat
     const loaded = await loadEngagement(config, engagementId);
     requireEngagementModelContextPolicy(config, loaded.state);
     const inputDigest = digest(operationInput);
-    const prior = loaded.state.operations?.[opId];
-    if (prior) {
+    if (loaded.state.operations && Object.hasOwn(loaded.state.operations, opId)) {
+      const prior = loaded.state.operations[opId];
       if (prior.input_digest !== inputDigest) throw new GuideError("OPERATION_CONFLICT", `operation_id ${opId} was already used with different input`);
       return { ...prior.result, idempotent_replay: true, audit_mirror_status: "not-replayed" };
     }
@@ -403,11 +405,15 @@ export async function readWorkspaceFile(config, engagementId, relativePath, maxB
   const { paths } = await loadEngagement(config, engagementId);
   const target = path.resolve(paths.directory, relativePath);
   await rejectSymlinkPath(paths.directory, target);
+  return readBoundedRegularFile(target, maxBytes);
+}
+
+async function readBoundedRegularFile(target, maxBytes) {
   const handle = await open(target, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW | fsConstants.O_NONBLOCK);
   try {
     const metadata = await handle.stat();
     if (!metadata.isFile() || metadata.nlink !== 1) {
-      throw new GuideError("NOT_A_FILE", "workspace target must be a singly linked regular file");
+      throw new GuideError("NOT_A_FILE", "target must be a singly linked regular file");
     }
     if (metadata.size > maxBytes) throw new GuideError("READ_LIMIT", `file exceeds ${maxBytes} bytes`);
     const buffer = Buffer.alloc(maxBytes + 1);
@@ -510,4 +516,9 @@ export async function safeGuideFile(config, relativePath) {
   const metadata = await stat(candidate);
   if (!metadata.isFile()) throw new GuideError("GUIDE_FILE_INVALID", "guide target is not a regular file");
   return { candidate, metadata };
+}
+
+export async function readGuideFile(config, relativePath, maxBytes) {
+  const { candidate } = await safeGuideFile(config, relativePath);
+  return readBoundedRegularFile(candidate, maxBytes);
 }
