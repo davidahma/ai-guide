@@ -75,10 +75,10 @@
     "test": "npm run validate && npm run test:artifact-validator && npm run test:document-review && npm run test:retrieval-evaluation && npm run test:durable-recovery && npm run test:practicum && npm run test:copilot && npm run test:markdown && npm run test:prose && npm run test:paths && npm run test:repository && npm run test:maintainers && npm run test:contracts && npm run test:tool-security && npm run test:telemetry && npm run test:governance && npm run test:release-integrity && npm run test:release-gates && npm run test:solutions && npm run test:value-framework && npm run test:data-readiness && npm run test:field-practice && npm run test:production-readiness && npm run test:enterprise-reality && npm run test:production-ai-operations && npm run test:factory-improvement && npm run test:skills && npm run test:guide-plugin && npm run test:policy && npm run test:reference && npm run test:evals && npm run test:hybrid && npm run test:site"
   },
   "devDependencies": {
-    "ajv": "8.20.0",
+    "ajv": "8.21.0",
     "ajv-formats": "3.0.1",
-    "markdown-it": "15.0.3",
-    "markdown-it-anchor": "10.1.0",
-    "mermaid": "12.3.0"
+    "markdown-it": "15.2.2",
+    "markdown-it-anchor": "10.1.1",
+    "mermaid": "13.0.0"
   }
 }
